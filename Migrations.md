@@ -9,3 +9,4 @@ It is highly recommended to only perform a step of one major version, and not sk
     * You need to pick either `ph-schematron-pure` or `ph-schematron-xslt` depending on the engine you want to use
     * Alternatively you can use the new `ph-schematron-schxslt` module
     * Note: the Maven Plugin and the ANT task support all engines
+* Some classes moved to different packages (e.g. `SchematronResourceSCH` was moved from `com.helger.schematron.xslt` to `com.helger.schematron.sch`)
