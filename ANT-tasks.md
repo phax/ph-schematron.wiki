@@ -1,5 +1,3 @@
-# ANT tasks
-
 Since ph-schematron 4.3.0 there is an [Apache ANT](https://ant.apache.org/) task that enables you to validate XML files against Schematron rules.
 As I'm not an Ant expert please forgive me if some of the explanations are not 100% accurate.
 ph-schematron 5.0.0 adds a new task for preprocessing Schematron files. 
@@ -114,8 +112,8 @@ Additionally you can define a few settings controlling the output.
 The `schematron` element allows for the following attributes:
   * `File` **srcFile** - The source Schematron file to be preprocessed. This parameter is required.
   * `File` **dstFile** - The destination file in which the preprocessed content should be written. This parameter is required.
-  * `boolean` **keepTitles** - `true` to keep `&lt;title&gt;`-elements, `false` to delete them. Default is `false`.
-  * `boolean` **keepDiagnostics** - `true` to keep `&lt;diagnostic&gt;`-elements, `false` to delete them. Default is `false`.
-  * `boolean` **keepReports** - `true` to keep `&lt;report&gt;`-elements, `false` to change them to `&lt;assert&gt;`-elements. Default is `false`.
-  * `boolean` **keepEmptyPatterns** - `true` to keep `&lt;pattern&gt;`-elements without rules, `false` to delete them. Default is `true`.
+  * `boolean` **keepTitles** - `true` to keep `<title>`-elements, `false` to delete them. Default is `false`.
+  * `boolean` **keepDiagnostics** - `true` to keep `<diagnostic>`-elements, `false` to delete them. Default is `false`.
+  * `boolean` **keepReports** - `true` to keep `<report>`-elements, `false` to change them to `<assert>`-elements. Default is `false`.
+  * `boolean` **keepEmptyPatterns** - `true` to keep `<pattern>`-elements without rules, `false` to delete them. Default is `true`.
   * `boolean` **failOnError** - `true` to break the build if an error occurred, `false` to continue with the following tasks on error.

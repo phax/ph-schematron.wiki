@@ -1,5 +1,3 @@
-# ph-schematron Maven plugin
-
 ## goal to convert Schematron to XSLT at build time
 
 Maven plugin to convert Schematron (SCH) to XSLT at compile time using `ph-schematron-xslt` as the converter.
