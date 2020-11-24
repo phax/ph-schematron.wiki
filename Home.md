@@ -22,12 +22,28 @@ It transitively contains [ph-commons, ph-xml, ph-jaxb](https://github.com/phax/p
 
 ### ph-schematron-xslt
 
+This module uses the original XSLTs provided by the https://github.com/schematron/schematron project.
+
 The dependency for `ph-schematron-xslt` looks like this, replacing `x.y.z` with the latest version number:
 
 ```xml
 <dependency>
   <groupId>com.helger.schematron</groupId>
   <artifactId>ph-schematron-xslt</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
+### ph-schematron-schxslt
+
+This module uses the XSLTs provided by the https://github.com/schxslt/schxslt project.
+
+The dependency for `ph-schematron-schxslt` looks like this, replacing `x.y.z` with the latest version number:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-schxslt</artifactId>
   <version>x.y.z</version>
 </dependency>
 ```
