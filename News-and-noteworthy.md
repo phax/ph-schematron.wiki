@@ -1,14 +1,19 @@
 # Releases
 
-* v6.0.0 - work in progress
+* v6.0.0 - 2020-11-24
     * Using the new Maven group ID `com.helger.schematron` (the group ID of the Maven plugin stays untouched: `com.helger.maven`)
     * Created a new submodule `ph-schematron-api` that contains the shared implementation parts
-    * Created a new submodule `ph-schematron-pure` that contains the pure implementation
-    * Created a new submodule `ph-schematron-xslt` that contains the XSLT based implementation
+    * Created a new submodule `ph-schematron-pure` that contains the pure Java implementation
+    * Created a new submodule `ph-schematron-xslt` that contains the XSLT based implementation (https://github.com/Schematron/schematron)
+    * Created a new submodule `ph-schematron-schxslt` that contains the SchXslt based implementation (https://github.com/schxslt/schxslt)
     * Dropped the submodule `ph-schematron` - pick one of `ph-schematron-xslt` or `ph-schematron-pure` instead
     * Started a Wiki at https://github.com/phax/ph-schematron/wiki
     * Extended the SVRL XSD to also work if foreign elements are allowed see [#111](https://github.com/phax/ph-schematron/issues/111) (thanks [@flowrider3000](https://github.com/flowrider3000)) and [#101](https://github.com/phax/ph-schematron/issues/101) (thanks [@Michiel-s](https://github.com/Michiel-s))
     * The default processing engine for the Schematron validation changed from `pure` to `schematron`
+    * Added new class `SchematronXSLTValidatorSuccessfulReportOnly` in `ph-schematron-xslt`
+    * The pure implementation now also registers handles for the query bindings `xpath3` and `xslt3`
+    * Added SchXslt 1.5.2 as a new way to create SVRL (the engine ID is 'schxslt-xslt2')
+    * The ANT task and the Maven plugin also support the SchXslt engine
 * v5.6.5 - 2020-11-19
     * Updated to Saxon-HE 10.3
     * Added `SchematronResourceXSLTCache.clearCache()` and `SchematronResourceSCHCache.clearCache()` (see [#109](https://github.com/phax/ph-schematron/issues/109)) - thanks [@SnowMakerDemo](https://github.com/SnowMakerDemo)
