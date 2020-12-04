@@ -1,7 +1,10 @@
 # Releases
 
+* v6.0.2 - work in progress
+    * Updated the svrl.xsd to match the requirements of `diagnostic-reference` of ISO Schematron (see [#85](https://github.com/phax/ph-schematron/issues/85)) - thanks [@nkutsche](https://github.com/nkutsche)
+    * Language tag of a diagnostic is preserved in SVRL output (see [#82](https://github.com/phax/ph-schematron/issues/85)) - thanks [@dmj](https://github.com/dmj)
 * v6.0.1 - 2020-12-04
-    * Made the "id" attribute accessible in `AbstractSVRLMessage`
+    * Made the "id" attribute accessible in `AbstractSVRLMessage` (see [#103](https://github.com/phax/ph-schematron/issues/103)) - thanks [@mangeg](https://github.com/mangeg)
 * v6.0.0 - 2020-11-24
     * Using the new Maven group ID `com.helger.schematron` (the group ID of the Maven plugin stays untouched: `com.helger.maven`)
     * Created a new submodule `ph-schematron-api` that contains the shared implementation parts
