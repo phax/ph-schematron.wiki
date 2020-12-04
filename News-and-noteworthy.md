@@ -1,5 +1,7 @@
 # Releases
 
+* v6.0.1 - 2020-12-04
+    * Made the "id" attribute accessible in `AbstractSVRLMessage`
 * v6.0.0 - 2020-11-24
     * Using the new Maven group ID `com.helger.schematron` (the group ID of the Maven plugin stays untouched: `com.helger.maven`)
     * Created a new submodule `ph-schematron-api` that contains the shared implementation parts
