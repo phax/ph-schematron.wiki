@@ -5,7 +5,7 @@ ph-schematron is a Java library that validates XML documents via [ISO Schematron
 Schematron is an XML based validation language to validate XML documents.
 
 Schematron is part of the ISO 19757 standard "Information technology — Document Schema Definition Languages (DSDL)", Part 3 "Rule-based validation — Schematron".
-Until version 2016 the standard was free, since the 2020 version the standard need to be paid.
+Until version 2016 the standard was free, since the 2020 version the standard needs to be bought.
 
 This Wiki should provide you with all the information you need for version 6 and later releases. See the menu on the right side for your sub-navigation.
 
@@ -18,7 +18,7 @@ The project module structure was heavily reworked for version 6 to be more modul
 This module contains the basic shared components used by the different implementation modules (see below).
 This module is always required.
 
-It transitively contains [ph-commons, ph-xml, ph-jaxb](https://github.com/phax/ph-commons), [SLF4J](http://www.slf4j.org/) and [Saxon HE](http://saxon.sourceforge.net/).
+It transitively depends on [ph-commons, ph-xml, ph-jaxb](https://github.com/phax/ph-commons), [SLF4J](http://www.slf4j.org/) and [Saxon HE](http://saxon.sourceforge.net/).
 
 ### ph-schematron-xslt
 
@@ -37,6 +37,7 @@ The dependency for `ph-schematron-xslt` looks like this, replacing `x.y.z` with 
 ### ph-schematron-schxslt
 
 This module uses the XSLTs provided by the https://github.com/schxslt/schxslt project.
+This module was added for the v6 major release and might need additional tweeking, especially in the direction of parameters and configurability.
 
 The dependency for `ph-schematron-schxslt` looks like this, replacing `x.y.z` with the latest version number:
 
