@@ -1,5 +1,7 @@
 # Releases
 
+* v6.0.3 - work in progress
+    * Updated to SchXslt 1.6.2
 * v6.0.2 - 2021-01-06
     * Updated the svrl.xsd to match the requirements of `diagnostic-reference` of ISO Schematron (see [#85](https://github.com/phax/ph-schematron/issues/85)) - thanks [@nkutsche](https://github.com/nkutsche)
     * Language tag of a diagnostic is preserved in SVRL output (see [#82](https://github.com/phax/ph-schematron/issues/85)) - thanks [@dmj](https://github.com/dmj)
