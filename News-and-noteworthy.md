@@ -1,6 +1,6 @@
 # Releases
 
-* v6.0.4 - work in progress
+* v6.1.0 - 2021-03-22
     * Updated to ph-commons 10
     * Extended API to have SchematronResource `fromClassPath` overloads with `ClassLoader` parameter
     * Made `SVRLHelper.getBeautifiedLocation` more flexible
