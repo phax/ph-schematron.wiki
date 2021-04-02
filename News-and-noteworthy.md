@@ -4,6 +4,7 @@
     * Updated to ph-commons 10
     * Extended API to have SchematronResource `fromClassPath` overloads with `ClassLoader` parameter
     * Made `SVRLHelper.getBeautifiedLocation` more flexible
+    * The update to ph-commons 10 also fixed [#110](https://github.com/phax/ph-schematron/issues/110) - thanks [@monapadu](https://github.com/monapadu)
 * v6.0.3 - 2021-01-28
     * Updated to SchXslt 1.6.2
     * Changed the internal XSLT caching lock management, so that the cache can be filled in parallel
