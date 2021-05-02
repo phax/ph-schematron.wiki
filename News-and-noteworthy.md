@@ -1,6 +1,7 @@
 # Releases
 
-* v6.1.1 - work in progress
+* v6.2.0 - 2021-05-02
+    * Updated to ph-commons 10.1
     * Updated to SchXslt 1.7.1
     * Updated to Saxon-HE 10.5
 * v6.1.0 - 2021-03-22
