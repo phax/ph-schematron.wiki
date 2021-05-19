@@ -1,5 +1,7 @@
 # Releases
 
+* v6.2.1 - work in progress
+    * Updated to SchXslt 1.7.2
 * v6.2.0 - 2021-05-02
     * Updated to ph-commons 10.1
     * Updated to SchXslt 1.7.1
