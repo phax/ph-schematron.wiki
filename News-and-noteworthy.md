@@ -1,5 +1,7 @@
 # Releases
 
+* v6.2.2 - work in progress
+    * Updated to SchXslt 1.8
 * v6.2.1 - 2021-08-01
     * Updated to SchXslt 1.7.4
     * Updated the Maven plugin configuration on validation - `xmlIncludes`, `xmlExcludes`, `xmlErrorIncludes` and `xmlErrorExcludes` are now of type `String[]` compared to `String[]` before. No need to change `pom.xml` configurations afaik.
