@@ -1,7 +1,8 @@
 # Releases
 
-* v6.2.2 - work in progress
-    * Updated to SchXslt 1.8
+* v6.2.2 - 2021-09-27
+    * Updated to Saxon-HE 10.6
+    * Updated to SchXslt 1.8.2
     * Added the JAXB dependencies to the ANT task and the Maven plugin
     * Added a new parameter `xsltHeader` to the `sch2xslt` Maven plugin task, to add a comment to the generated XSLTs
     * Added a new parameter `schHeader` to the `sch2xslt` Maven plugin task, to add a comment to the generated SCHs
@@ -10,8 +11,8 @@
     * Updated the Maven plugin configuration on validation - `xmlIncludes`, `xmlExcludes`, `xmlErrorIncludes` and `xmlErrorExcludes` are now of type `String[]` compared to `String[]` before. No need to change `pom.xml` configurations afaik.
 * v6.2.0 - 2021-05-02
     * Updated to ph-commons 10.1
-    * Updated to SchXslt 1.7.1
     * Updated to Saxon-HE 10.5
+    * Updated to SchXslt 1.7.1
 * v6.1.0 - 2021-03-22
     * Updated to ph-commons 10
     * Extended API to have SchematronResource `fromClassPath` overloads with `ClassLoader` parameter
@@ -50,12 +51,12 @@
 * v5.6.2 - 2020-09-17
     * Updated to Jakarta JAXB 2.3.3
 * v5.6.1 - 2020-08-30
-    * Updated to Saxon-HE 10.2
     * Updated to ANT 1.10.8
+    * Updated to Saxon-HE 10.2
 * v5.6.0 - 2020-03-29
+    * Updated to ph-commons 9.4.0
     * Updated to Saxon-HE 10.0
     * Changed the internal error handler to use `IError` and therefore also improve the error handling quality
-    * Updated to ph-commons 9.4.0
 * v5.5.0 - 2020-03-08
     * Updated to Saxon-HE 9.9.1-7
     * Improved XPath configuration for the pure Schematron implementation (see [PR #98](https://github.com/phax/ph-schematron/pull/98)) - thanks [@aanno](https://github.com/aanno)
@@ -68,11 +69,11 @@
     * Changed the package of the generated SVRL classes from `org.oclc.purl.dsdl.svrl` to `com.helger.schematron.svrl.jaxb` to avoid incompatibilities with other Schematron solutions (incompatible change)
     * Removed `ph-sch2xslt-maven-plugin` which was deprecated long time ago. Use `ph-schematron-maven-plugin` instead.
 * v5.3.0 - 2019-11-22
-    * The default include handler of the pure version, now allows to include non-Schematron XMLs
+    * Updated to ANT 1.10.7
     * Updated to Saxon-HE 9.9.1-5
+    * The default include handler of the pure version, now allows to include non-Schematron XMLs
     * The Maven plugin `preprocess` Mojo now emits the XML declaration as well
     * Added support for the Schematron query bindings `xpath` and `xpath2` ([issue #80](https://github.com/phax/ph-schematron/issues/80))
-    * Updated to ANT 1.10.7
     * Extended API of `SCHTransformerCustomizer` for forcing result caching ([issue #87](https://github.com/phax/ph-schematron/issues/87)), added new parameters in Maven plugin and ANT task for this setting (`forceCacheResult`)
     * Renamed method `IPSValidationHandler.onRule` to `onFiredRule` (incompatible change)
     * Added methods `IPSValidationHandler.onRuleStart` and `and` for chaining
@@ -82,9 +83,9 @@
 * v5.1.1 - 2019-06-12
     * Fixed regression in ANT task (see [issue #71](https://github.com/phax/ph-schematron/issues/71))
 * v5.1.0 - 2019-06-11
-    * Fixed created Schematron XSDs ([issue #76](https://github.com/phax/ph-schematron/issues/76))
     * Updated to ANT 1.10.6
     * Updated to Saxon-HE 9.9.1-3
+    * Fixed created Schematron XSDs ([issue #76](https://github.com/phax/ph-schematron/issues/76))
     * Improved logging results in ANT task ([issue #71](https://github.com/phax/ph-schematron/issues/71))
     * Added new ANT task parameters `failOnValidationError`, `failOnValidationWarn` and `failOnValidationInfo` that all default to `false` ([issue #50](https://github.com/phax/ph-schematron/issues/50))
     * Removed deprecated methods
@@ -96,23 +97,23 @@
     * The ANT task is now build against 1.10.x but is source compatible with ANT 1.9.x
     * Added Java 12 support for Maven plugins
 * v5.0.9 - 2019-04-25
-    * Updated to Saxon-HE 9.9.1-1
     * Updated to ant 1.9.14
+    * Updated to Saxon-HE 9.9.1-1
     * The Maven plugin `ph-sch2xslt-maven-plugin` is now deprecated and will be removed in the next major version. The functionality was moved "as-is" to the `ph-schematron-maven-plugin`
     * The Maven plugin `ph-schematron-maven-plugin` got a new goal `preprocess` to create preprocessed Schematrons ([issue #75](https://github.com/phax/ph-schematron/issues/75))
 * v5.0.8 - 2018-11-26
     * Fixed an initialization error in the SCH to XSLT maven plugin in JDK 11
 * v5.0.7 - 2018-11-22
-    * Updated to Saxon-HE 9.9.0-1
     * Updated to ph-commons 9.2.0
+    * Updated to Saxon-HE 9.9.0-1
 * v5.0.6 - 2018-09-09
     * The Ant task has the possibility to provide custom parameters to XSLT and SCH validations ([issue #62](https://github.com/phax/ph-schematron/issues/62))
     * Instances of `SchematronResourceSCH` now have a default URI resolver to resolve references relative to the source Schematron
     * Requires ph-commons 9.1.5
     * `SVRLHelper` can now handle `null` inputs
 * v5.0.5 - 2018-08-13
-    * Added support to disable "fail fast" mode in ph-schematron-maven-plugin (see [issue #69](https://github.com/phax/ph-schematron/issues/69))
     * Updated to Saxon-HE 9.8.0-14
+    * Added support to disable "fail fast" mode in ph-schematron-maven-plugin (see [issue #69](https://github.com/phax/ph-schematron/issues/69))
     * Fixed custom error handling for `report` when using `role` (see [issue #66](https://github.com/phax/ph-schematron/issues/66) again)
 * v5.0.4 - 2018-05-14
     * Really fixed OSGI ServiceProvider configuration
