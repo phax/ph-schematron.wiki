@@ -2,6 +2,9 @@
 
 * v6.2.2 - work in progress
     * Updated to SchXslt 1.8
+    * Added the JAXB dependencies to the ANT task and the Maven plugin
+    * Added a new parameter `xsltHeader` to the `sch2xslt` Maven plugin task, to add a comment to the generated XSLTs
+    * Added a new parameter `schHeader` to the `sch2xslt` Maven plugin task, to add a comment to the generated SCHs
 * v6.2.1 - 2021-08-01
     * Updated to SchXslt 1.7.4
     * Updated the Maven plugin configuration on validation - `xmlIncludes`, `xmlExcludes`, `xmlErrorIncludes` and `xmlErrorExcludes` are now of type `String[]` compared to `String[]` before. No need to change `pom.xml` configurations afaik.

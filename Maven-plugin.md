@@ -29,7 +29,6 @@ The possible configuration parameters are:
   * `overwriteWithoutQuestion` - Overwrite existing Schematron files without notice? If this is set to `false` than existing XSLT files are not overwritten. Default is `true`.
   * `phaseName` - Define the phase to be used for XSLT creation. By default the `defaultPhase` attribute of the Schematron file is used.
   * `languageCode` - Define the language code for the XSLT creation. Default is `null` which means English. Supported language codes are: cs, de, en, fr, nl.
-  * `forceCacheResult` (since v.5.2.1) - Force the caching of results from SCH to XSLT.
   * `parameters` (since v5.0.2) - A map to provide custom parameter for the Schematron XSLTs (as in `allow-foreign`). Example:
 
 ```xml
@@ -42,6 +41,8 @@ The possible configuration parameters are:
   ...
 </configuration>
 ```
+  * `forceCacheResult` (since v.5.2.1) - Force the caching of results from SCH to XSLT.
+  * `xsltHeader` (since v6.2.2) - An optional header text that is added to all created XSLT files. The text will be added as an XML comment and can be multiline.
 
 ## goal to validate XML instances against Schematron rules
 
@@ -115,3 +116,5 @@ The possible configuration parameters are:
   * `keepDiagnostics` - If this is set to `false` than `<diagnostic>` elements will be removed. The default value is `false`.
   * `keepReports` - Should `<report>` elements be kept or should they be converted to `<assert>` elements? The default value is `false`.
   * `keepEmptyPatterns` - Should `<pattern>` elements without a single rule be kept or deleted? The default value is `false`.
+  * `schHeader` (since v6.2.2) - An optional header text that is added to all created SCH files. The text will be added as an XML comment and can be multiline.
+  
