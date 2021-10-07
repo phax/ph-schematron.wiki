@@ -1,7 +1,8 @@
 # Releases
 
-* v6.2.3 - wor in progress
+* v6.2.3 - work in progress
     * Updated to SchXslt 1.8.4
+    * Added some factory methods in the `PS*` classes
 * v6.2.2 - 2021-09-27
     * Updated to Saxon-HE 10.6
     * Updated to SchXslt 1.8.2
