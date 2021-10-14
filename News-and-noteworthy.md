@@ -1,6 +1,6 @@
 # Releases
 
-* v6.2.3 - work in progress
+* v6.2.3 - 2021-10-14
     * Updated to SchXslt 1.8.4
     * Added some factory methods in the `PS*` classes
 * v6.2.2 - 2021-09-27
