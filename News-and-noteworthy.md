@@ -1,5 +1,7 @@
 # Releases
 
+* v6.2.4 - work in progress
+    * Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons. See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks [@Michiel-s](https://github.com/Michiel-s)
 * v6.2.3 - 2021-10-14
     * Updated to SchXslt 1.8.4
     * Added some factory methods in the `PS*` classes
