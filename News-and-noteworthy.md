@@ -1,6 +1,6 @@
 # Releases
 
-* v6.2.4 - work in progress
+* v6.2.4 - 2021-11-02
     * Updated to ANT 1.10.12
     * Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons. See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks [@Michiel-s](https://github.com/Michiel-s)
 * v6.2.3 - 2021-10-14
