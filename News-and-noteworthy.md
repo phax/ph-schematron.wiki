@@ -1,5 +1,9 @@
 # Releases
 
+* v6.3.0 - work in progress
+    * Updated to ph-commons 10.1.5
+    * Fixed quite some SonarCloud issues - nothing critical
+    * Fixed the automatic resource ID of in-memory resources. See [#118](https://github.com/phax/ph-schematron/issues/118) - thanks @olavivaino and @qligier
 * v6.2.4 - 2021-11-02
     * Updated to ANT 1.10.12
     * Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons. See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks [@Michiel-s](https://github.com/Michiel-s)
