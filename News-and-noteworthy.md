@@ -1,6 +1,6 @@
 # Releases
 
-* v6.3.0 - work in progress
+* v6.2.5 - 2021-11-22
     * Updated to ph-commons 10.1.5
     * Fixed quite some SonarCloud issues - nothing critical
     * Fixed the automatic resource ID of in-memory resources. See [#118](https://github.com/phax/ph-schematron/issues/118) - thanks @olavivaino and @qligier
