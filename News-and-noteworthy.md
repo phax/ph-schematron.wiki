@@ -1,5 +1,7 @@
 # Releases
 
+* v6.2.6 - work in progress
+    * Extended `SchematronResourceSCH` API. See [#122](https://github.com/phax/ph-schematron/issues/122) - thanks @cshjsc
 * v6.2.5 - 2021-11-22
     * Updated to ph-commons 10.1.5
     * Fixed quite some SonarCloud issues - nothing critical
