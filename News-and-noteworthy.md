@@ -10,7 +10,7 @@
     * Added new factory method overloads for class `SchematronResourceSchXslt_XSLT2`
 * v6.2.4 - 2021-11-02
     * Updated to ANT 1.10.12
-    * Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons. See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks [@Michiel-s](https://github.com/Michiel-s)
+    * Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons. See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks @Michiel-s
 * v6.2.3 - 2021-10-14
     * Updated to SchXslt 1.8.4
     * Added some factory methods in the `PS*` classes
@@ -31,15 +31,15 @@
     * Updated to ph-commons 10
     * Extended API to have SchematronResource `fromClassPath` overloads with `ClassLoader` parameter
     * Made `SVRLHelper.getBeautifiedLocation` more flexible
-    * The update to ph-commons 10 also fixed [#110](https://github.com/phax/ph-schematron/issues/110) - thanks [@monapadu](https://github.com/monapadu)
+    * The update to ph-commons 10 also fixed [#110](https://github.com/phax/ph-schematron/issues/110) - thanks @monapadu
 * v6.0.3 - 2021-01-28
     * Updated to SchXslt 1.6.2
     * Changed the internal XSLT caching lock management, so that the cache can be filled in parallel
 * v6.0.2 - 2021-01-06
     * Updated the svrl.xsd to match the requirements of `diagnostic-reference` of ISO Schematron (see [#85](https://github.com/phax/ph-schematron/issues/85)) - thanks [@nkutsche](https://github.com/nkutsche)
-    * Language tag of a diagnostic is preserved in SVRL output (see [#82](https://github.com/phax/ph-schematron/issues/85)) - thanks [@dmj](https://github.com/dmj)
+    * Language tag of a diagnostic is preserved in SVRL output (see [#82](https://github.com/phax/ph-schematron/issues/85)) - thanks @dmj
 * v6.0.1 - 2020-12-04
-    * Made the "id" attribute accessible in `AbstractSVRLMessage` (see [#103](https://github.com/phax/ph-schematron/issues/103)) - thanks [@mangeg](https://github.com/mangeg)
+    * Made the "id" attribute accessible in `AbstractSVRLMessage` (see [#103](https://github.com/phax/ph-schematron/issues/103)) - thanks @mangeg
 * v6.0.0 - 2020-11-24
     * Using the new Maven group ID `com.helger.schematron` (the group ID of the Maven plugin stays untouched: `com.helger.maven`)
     * Created a new submodule `ph-schematron-api` that contains the shared implementation parts
@@ -48,7 +48,7 @@
     * Created a new submodule `ph-schematron-schxslt` that contains the SchXslt based implementation (https://github.com/schxslt/schxslt)
     * Dropped the submodule `ph-schematron` - pick one of `ph-schematron-xslt` or `ph-schematron-pure` instead
     * Started a Wiki at https://github.com/phax/ph-schematron/wiki
-    * Extended the SVRL XSD to also work if foreign elements are allowed see [#111](https://github.com/phax/ph-schematron/issues/111) (thanks [@flowrider3000](https://github.com/flowrider3000)) and [#101](https://github.com/phax/ph-schematron/issues/101) (thanks [@Michiel-s](https://github.com/Michiel-s))
+    * Extended the SVRL XSD to also work if foreign elements are allowed see [#111](https://github.com/phax/ph-schematron/issues/111) (thanks @flowrider3000) and [#101](https://github.com/phax/ph-schematron/issues/101) (thanks @Michiel-s)
     * The default processing engine for the Schematron validation changed from `pure` to `schematron`
     * Added new class `SchematronXSLTValidatorSuccessfulReportOnly` in `ph-schematron-xslt`
     * The pure implementation now also registers handles for the query bindings `xpath3` and `xslt3`
@@ -56,7 +56,7 @@
     * The ANT task and the Maven plugin also support the SchXslt engine
 * v5.6.5 - 2020-11-19
     * Updated to Saxon-HE 10.3
-    * Added `SchematronResourceXSLTCache.clearCache()` and `SchematronResourceSCHCache.clearCache()` (see [#109](https://github.com/phax/ph-schematron/issues/109)) - thanks [@SnowMakerDemo](https://github.com/SnowMakerDemo)
+    * Added `SchematronResourceXSLTCache.clearCache()` and `SchematronResourceSCHCache.clearCache()` (see [#109](https://github.com/phax/ph-schematron/issues/109)) - thanks @SnowMakerDemo
 * v5.6.4 - 2020-10-13
     * Updated to ANT 1.10.9
     * The Maven plugin now also complains on "successful reports" (see [#108](https://github.com/phax/ph-schematron/issues/108)) - thanks [@lueck](https://github.com/lueck)
