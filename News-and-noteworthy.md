@@ -1,7 +1,8 @@
 # Releases
 
-* v6.2.6 - work in progress
+* v6.2.6 - 2021-11-24
     * Extended `SchematronResourceSCH` API. See [#122](https://github.com/phax/ph-schematron/issues/122) - thanks @cshjsc
+    * Made an improvement in the ISO Schematron XSLT on attribute handling. See [#123](https://github.com/phax/ph-schematron/issues/123) - thanks @Falcon2677
 * v6.2.5 - 2021-11-22
     * Updated to ph-commons 10.1.5
     * Fixed quite some SonarCloud issues - nothing critical
