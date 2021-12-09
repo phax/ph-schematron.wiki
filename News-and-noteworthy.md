@@ -2,6 +2,7 @@
 
 * v6.2.7 - work in progress
     * Fixed an error in the ISO Schematron, that caused a message to be emitted if a `iso:name[@path]` exists that does not had a `@select` attribute.
+    * Avoid double evaluation of Schematron when using the XSLT based approach with disabled caching
 * v6.2.6 - 2021-11-24
     * Extended `SchematronResourceSCH` API. See [#122](https://github.com/phax/ph-schematron/issues/122) - thanks @cshjsc
     * Made an improvement in the ISO Schematron XSLT on attribute handling. See [#123](https://github.com/phax/ph-schematron/issues/123) - thanks @Falcon2677
