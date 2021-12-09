@@ -1,6 +1,6 @@
 # Releases
 
-* v6.2.7 - work in progress
+* v6.2.7 - 2021-12-09
     * Fixed an error in the ISO Schematron, that caused a message to be emitted if a `iso:name[@path]` exists that does not had a `@select` attribute.
     * Avoid double evaluation of Schematron when using the XSLT based approach with disabled caching
 * v6.2.6 - 2021-11-24
