@@ -2,6 +2,7 @@
 
 * v6.2.8 - work in progress
     * Updated to SchXslt 1.8.5
+    * Deprecated `SchematronHelper.applySchematron` in favour of the native methods
 * v6.2.7 - 2021-12-09
     * Fixed an error in the ISO Schematron, that caused a message to be emitted if a `iso:name[@path]` exists that does not had a `@select` attribute.
     * Avoid double evaluation of Schematron when using the XSLT based approach with disabled caching
