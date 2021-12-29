@@ -22,13 +22,13 @@ By default the plugin is run in the Maven lifecycle phase *generate-resources*. 
 ```
 
 The possible configuration parameters are:
-  * `schematronDirectory` - The directory where the Schematron files reside. Defaults to `${basedir}/src/main/schematron`.
-  * `schematronPattern` - A pattern for the Schematron files. Can contain Ant-style wildcards and double wildcards. All files that match the pattern will be converted. Files in the `schematronDirectory` and its subdirectories will be considered. Default is `**/*.sch`.
-  * `xsltDirectory` - The directory where the XSLT files will be saved. Default is `${basedir}/src/main/xslt`.
-  * `xsltExtension` - The file extension of the created XSLT files. Default is `.xslt`.
-  * `overwriteWithoutQuestion` - Overwrite existing Schematron files without notice? If this is set to `false` than existing XSLT files are not overwritten. Default is `true`.
-  * `phaseName` - Define the phase to be used for XSLT creation. By default the `defaultPhase` attribute of the Schematron file is used.
-  * `languageCode` - Define the language code for the XSLT creation. Default is `null` which means English. Supported language codes are: cs, de, en, fr, nl.
+* `schematronDirectory` - The directory where the Schematron files reside. Defaults to `${basedir}/src/main/schematron`.
+* `schematronPattern` - A pattern for the Schematron files. Can contain Ant-style wildcards and double wildcards. All files that match the pattern will be converted. Files in the `schematronDirectory` and its subdirectories will be considered. Default is `**/*.sch`.
+* `xsltDirectory` - The directory where the XSLT files will be saved. Default is `${basedir}/src/main/xslt`.
+* `xsltExtension` - The file extension of the created XSLT files. Default is `.xslt`.
+* `overwriteWithoutQuestion` - Overwrite existing Schematron files without notice? If this is set to `false` than existing XSLT files are not overwritten. Default is `true`.
+* `phaseName` - Define the phase to be used for XSLT creation. By default the `defaultPhase` attribute of the Schematron file is used.
+* `languageCode` - Define the language code for the XSLT creation. Default is `null` which means English. Supported language codes are: cs, de, en, fr, nl.
   * `parameters` (since v5.0.2) - A map to provide custom parameter for the Schematron XSLTs (as in `allow-foreign`). Example:
 
 ```xml
@@ -41,8 +41,9 @@ The possible configuration parameters are:
   ...
 </configuration>
 ```
-  * `forceCacheResult` (since v.5.2.1) - Force the caching of results from SCH to XSLT.
-  * `xsltHeader` (since v6.2.2) - An optional header text that is added to all created XSLT files. The text will be added as an XML comment and can be multiline.
+* `forceCacheResult` (since v.5.2.1) - Force the caching of results from SCH to XSLT.
+* `xsltHeader` (since v6.2.2) - An optional header text that is added to all created XSLT files. The text will be added as an XML comment and can be multiline.
+* `showProgress` (since v6.2.8) - Enable or disable the progress indicator, if the conversion takes longer then 5 seconds. Enabled by default.
 
 ## goal to validate XML instances against Schematron rules
 

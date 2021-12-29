@@ -1,9 +1,10 @@
 # Releases
 
-* v6.2.8 - work in progress
+* v6.2.8 - 2021-12-29
     * Updated to SchXslt 1.8.5
     * Deprecated `SchematronHelper.applySchematron` in favour of the native methods
-    * The Maven plugin prints a progress report, if the execution takes longer than 5 seconds
+    * The Maven plugin prints a progress report, if the execution takes longer than 5 seconds. This can be enabled/disabled with the new parameter `showProgress`.
+    * The `diagnostic-reference` elements in the Pure implementation now copy the rich attributes. See [#126](https://github.com/phax/ph-schematron/issues/126) - thanks @costas80
 * v6.2.7 - 2021-12-09
     * Fixed an error in the ISO Schematron, that caused a message to be emitted if a `iso:name[@path]` exists that does not had a `@select` attribute.
     * Avoid double evaluation of Schematron when using the XSLT based approach with disabled caching
