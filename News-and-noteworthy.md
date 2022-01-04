@@ -1,5 +1,7 @@
 # Releases
 
+* v6.2.9 - work in progress
+    * Updated to SchXslt 1.8.6
 * v6.2.8 - 2021-12-29
     * Updated to SchXslt 1.8.5
     * Deprecated `SchematronHelper.applySchematron` in favour of the native methods
