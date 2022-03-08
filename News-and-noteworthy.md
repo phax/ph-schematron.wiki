@@ -1,6 +1,6 @@
 # Releases
 
-* v6.3.0 - work in progress
+* v6.3.0 - 2022-03-08
     * Updated to Saxon 11.2
     * Updated to SchXslt 1.8.6
 * v6.2.8 - 2021-12-29
