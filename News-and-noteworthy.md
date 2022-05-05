@@ -1,8 +1,9 @@
 # Releases
 
-* v6.3.1 - work in progress
+* v6.3.1 - 2022-05-05
     * Updated to Saxon 11.3
     * Updated to SchXslt 1.8.7
+    * Updated the RelaxNG components to version `20181222`
 * v6.3.0 - 2022-03-08
     * Updated to Saxon 11.2
     * Updated to SchXslt 1.8.6
