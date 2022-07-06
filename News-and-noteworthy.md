@@ -1,6 +1,6 @@
 # Releases
 
-* v6.3.2 - work in progress
+* v6.3.2 - 2022-07-06
     * Updated the RelaxNG components to version `20220510`
     * Updated to SchXslt 1.9.1
     * The Maven "Schematron to XSLT" plugin has the parameter "stopOnError" (boolean)
