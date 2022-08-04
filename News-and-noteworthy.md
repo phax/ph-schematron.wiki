@@ -1,5 +1,8 @@
 # Releases
 
+* v6.3.3 - work in progress
+    * Updated to Saxon 11.4
+    * Extended `ISchematronXSLTBasedResource` API to enable/disable the SVRL validation
 * v6.3.2 - 2022-07-06
     * Updated the RelaxNG components to version `20220510`
     * Updated to SchXslt 1.9.1
