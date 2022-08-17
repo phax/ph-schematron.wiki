@@ -1,6 +1,6 @@
 # Releases
 
-* v6.3.3 - work in progress
+* v6.3.3 - 2022-08-17
     * Updated to Saxon 11.4 (which updates XMLResolver to 4.4 which updates to Apache Http Client 5.x)
     * Extended `ISchematronXSLTBasedResource` API to enable/disable the SVRL validation
 * v6.3.2 - 2022-07-06
