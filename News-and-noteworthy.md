@@ -1,5 +1,9 @@
 # Releases
 
+* v6.3.4 - 2022-11-17
+    * Updated to SchXslt 1.9.4
+    * Updated to ph-commons 10.2.2
+    * Fixed an error in the SVRL location - no XPath compliant paths are created. See also https://github.com/phax/ph-commons/issues/31 
 * v6.3.3 - 2022-08-17
     * Updated to Saxon 11.4 (which updates XMLResolver to 4.4 which updates to Apache Http Client 5.x)
     * Extended `ISchematronXSLTBasedResource` API to enable/disable the SVRL validation
