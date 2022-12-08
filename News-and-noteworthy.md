@@ -1,5 +1,7 @@
 # Releases
 
+* v6.3.5 - work in progress
+    * The creation of SVRL metadata was disabled in the SchXslt version (using parameter `schxslt.compile.metadata` with value `false`) 
 * v6.3.4 - 2022-11-17
     * Updated to SchXslt 1.9.4
     * Updated to ph-commons 10.2.2
