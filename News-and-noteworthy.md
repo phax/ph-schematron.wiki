@@ -1,10 +1,11 @@
 # Releases
 
-* v7.0.0 - work in progress
+* v7.0.0 - 2023-01-08
     * Using Java 11 as the baseline
     * Updated to ph-commons 11
     * Using JAXB 4.0 as the baseline
-    * The creation of SVRL metadata was disabled in the SchXslt version (using parameter `schxslt.compile.metadata` with value `false`) 
+    * The creation of SVRL metadata was disabled in the SchXslt version (using parameter `schxslt.compile.metadata` with value `false`)
+    * Removed deprecated methods 
 * v6.3.4 - 2022-11-17
     * Updated to SchXslt 1.9.4
     * Updated to ph-commons 10.2.2
