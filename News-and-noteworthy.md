@@ -2,6 +2,7 @@
 
 * v7.1.0 - work in progress
     * Updated to Saxon HE 12.0
+    * Updated to ANT 1.10.13
 * v7.0.0 - 2023-01-08
     * Using Java 11 as the baseline
     * Updated to ph-commons 11
