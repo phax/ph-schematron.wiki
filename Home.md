@@ -9,6 +9,17 @@ Until version 2016 the standard was free, since the 2020 version the standard ne
 
 This Wiki should provide you with all the information you need for version 6 and later releases. See the menu on the right side for your sub-navigation.
 
+The following table shows the different Schematron implementations supported by ph-schematron:
+
+| Schematron implementation | Rule representation | Module | Handler Class | Comment |
+| --- | --- | --- | --- |
+| ISO Schematron | SCH  | ph-schematron-xslt    | `SchematronResourceSCH`  | Inefficient, as the SCH is converted to XSLT all the time | 
+| ISO Schematron | XSLT | ph-schematron-xslt    | `SchematronResourceXSLT` |  | 
+| SchXslt        | SCH  | ph-schematron-schxslt | `SchematronResourceSCH`  | Inefficient, as the SCH is converted to XSLT all the time. After conversion use `SchematronResourceXSLT` | 
+| Pure           | SCH  | ph-schematron-pure    | `SchematronResourcePure` | Is limited to XPath expressions | 
+
+Using the [Maven plugin] is a good way to convert the SCH files to XSLT files at build time.
+
 ## Project modules
 
 The project module structure was heavily reworked for version 6 to be more modular and flexible.
