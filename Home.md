@@ -13,10 +13,10 @@ The following table shows the different Schematron implementations supported by 
 
 | Schematron implementation | Rule representation | Module | Handler Class | Comment |
 | ------------------------- | ------------------- | ------ | ------------- | ------- |
-| ISO Schematron | SCH  | ph-schematron-xslt    | `SchematronResourceSCH`  | Inefficient, as the SCH is converted to XSLT all the time | 
-| ISO Schematron | XSLT | ph-schematron-xslt    | `SchematronResourceXSLT` |  | 
-| SchXslt        | SCH  | ph-schematron-schxslt | `SchematronResourceSCH`  | Inefficient, as the SCH is converted to XSLT all the time. After conversion use `SchematronResourceXSLT` | 
-| Pure           | SCH  | ph-schematron-pure    | `SchematronResourcePure` | Is limited to XPath expressions | 
+| ISO Schematron | SCH  | ph-schematron-xslt    | `SchematronResourceSCH`           | Inefficient, as the SCH is converted to XSLT all the time | 
+| ISO Schematron | XSLT | ph-schematron-xslt    | `SchematronResourceXSLT`          |  | 
+| SchXslt        | SCH  | ph-schematron-schxslt | `SchematronResourceSchXslt_XSLT2` | Inefficient, as the SCH is converted to XSLT all the time. After conversion use `SchematronResourceXSLT` | 
+| Pure           | SCH  | ph-schematron-pure    | `SchematronResourcePure`          | Is limited to XPath expressions. Can *not* handle XSLT expressions | 
 
 Using the [Maven plugin] is a good way to convert the SCH files to XSLT files at build time.
 
