@@ -78,7 +78,7 @@ Note: up to and including v5.x the Maven groupId was `com.helger`.
 
 ### ph-schematron-validator
 
-It is a validator for Schematron definitions based on RelaxNG definition.
+It is a validator for Schematron definitions based on RelaxNG definition. This is NOT for validation XML documents against Schematron rules.
 
 Add the following to your pom.xml to use this artifact, replacing `x.y.z` with the latest version number:
 
