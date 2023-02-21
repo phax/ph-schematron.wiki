@@ -12,7 +12,7 @@ This Wiki should provide you with all the information you need for version 6 and
 The following table shows the different Schematron implementations supported by ph-schematron:
 
 | Schematron implementation | Rule representation | Module | Handler Class | Comment |
-| --- | --- | --- | --- |
+| ------------------------- | ------------------- | ------ | ------------- | ------- |
 | ISO Schematron | SCH  | ph-schematron-xslt    | `SchematronResourceSCH`  | Inefficient, as the SCH is converted to XSLT all the time | 
 | ISO Schematron | XSLT | ph-schematron-xslt    | `SchematronResourceXSLT` |  | 
 | SchXslt        | SCH  | ph-schematron-schxslt | `SchematronResourceSCH`  | Inefficient, as the SCH is converted to XSLT all the time. After conversion use `SchematronResourceXSLT` | 
