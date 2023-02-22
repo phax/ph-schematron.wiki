@@ -6,6 +6,11 @@
     * Updated to SchXslt 1.9.5
     * Fixed an error with pattern local variable resolution in "pure" implementation. See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
     * Added a check in "pure" implementation, that Pattern ID must follow the XML NCName convention
+* v7.0.1 - 2023-02-22
+    * Updated to ANT 1.10.13
+    * Updated to SchXslt 1.9.5
+    * Fixed an error with pattern local variable resolution in "pure" implementation. See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
+    * Added a check in "pure" implementation, that Pattern ID must follow the XML NCName convention
 * v7.0.0 - 2023-01-08
     * Using Java 11 as the baseline
     * Updated to ph-commons 11
