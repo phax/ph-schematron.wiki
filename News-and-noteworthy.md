@@ -1,5 +1,7 @@
 # Releases
 
+* v7.0.2 - work in progress
+    * Updated to Saxon 11.5
 * v7.1.0 - 2023-02-21
     * Updated to Saxon HE 12.0
     * Updated to ANT 1.10.13
