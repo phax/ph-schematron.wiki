@@ -1,9 +1,11 @@
 # Releases
 
+* v7.1.1 - work in progress
+    * Updated to Saxon 12.2
 * v7.0.2 - work in progress
     * Updated to Saxon 11.5
 * v7.1.0 - 2023-02-21
-    * Updated to Saxon HE 12.0
+    * Updated to Saxon HE 12.0 - there seem to be backward incompatible changes
     * Updated to ANT 1.10.13
     * Updated to SchXslt 1.9.5
     * Fixed an error with pattern local variable resolution in "pure" implementation. See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
