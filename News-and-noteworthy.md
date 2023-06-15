@@ -1,9 +1,7 @@
 # Releases
 
 * v7.1.1 - work in progress
-    * Updated to Saxon 12.2
-* v7.0.2 - work in progress
-    * Updated to Saxon 11.5
+    * Updated to Saxon 11.5 - reverted back from Saxon 12.x as the default branch
 * v7.1.0 - 2023-02-21
     * Updated to Saxon HE 12.0 - there seem to be backward incompatible changes
     * Updated to ANT 1.10.13
