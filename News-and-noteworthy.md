@@ -1,7 +1,9 @@
 # Releases
 
-* v7.1.1 - work in progress
+* v7.1.1 - 2023-07-03
     * Updated to Saxon 11.5 - reverted back from Saxon 12.x as the default branch
+    * `DefaultSVRLErrorLevelDeterminator` now also deals with `caution` as a warning level
+    * Improved logging and code documentation
 * v7.1.0 - 2023-02-21
     * Updated to Saxon HE 12.0 - there seem to be backward incompatible changes
     * Updated to ANT 1.10.13
