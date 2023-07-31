@@ -1,5 +1,7 @@
 # Releases
 
+* v7.1.2 - 2023-07-31
+    * Updated to ph-commons 11.1
 * v7.1.1 - 2023-07-03
     * Updated to Saxon 11.5 - reverted back from Saxon 12.x as the default branch
     * `DefaultSVRLErrorLevelDeterminator` now also deals with `caution` as a warning level
