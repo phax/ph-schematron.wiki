@@ -1,5 +1,7 @@
 # Releases
 
+* v7.1.3 - work in progress
+    * Updated to Saxon 11.6
 * v7.1.2 - 2023-07-31
     * Updated to ph-commons 11.1
 * v7.1.1 - 2023-07-03
