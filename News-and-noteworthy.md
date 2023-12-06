@@ -1,7 +1,8 @@
 # Releases
 
-* v7.1.3 - work in progress
+* v7.1.3 - 2023-12-06
     * Updated to Saxon 11.6
+    * Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal. See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
 * v7.1.2 - 2023-07-31
     * Updated to ph-commons 11.1
 * v7.1.1 - 2023-07-03
