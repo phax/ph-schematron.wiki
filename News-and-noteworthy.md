@@ -1,5 +1,7 @@
 # Releases
 
+* v7.1.4 - work in progress
+    * Updated to jvnet JAXB Maven Plugin
 * v7.1.3 - 2023-12-06
     * Updated to Saxon 11.6
     * Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal. See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
