@@ -2,6 +2,7 @@
 
 * v8.0.0 - work in progress
     * Updated to Saxon 12.4
+    * Updated to ph-commons 11.1.4
     * Updated to jvnet JAXB Maven Plugin
     * The variable resolution problem in pure mode was resolved by a kind contribution in [#164](https://github.com/phax/ph-schematron/pull/164) - thx @bertrand-lorentz
     * All deprecated elements, marked as "forRemoval" were removed
@@ -9,6 +10,7 @@
     * Renamed method `ISchematronXSLTValidator.getSchematronValidity` to `ISchematronOutputValidator.getSchematronOutputValidity`
     * Renamed all implementing classes `SchematronXSLTValidator*` to `SchematronOutputValidator*`
     * Renamed methods `ISchematronXSLTBasedResource.(get|set)XSLTValidator` to `(get|set)OutputValidator`
+    * Added new `SchematronDebug` debug log methods
 * v7.1.3 - 2023-12-06
     * Updated to Saxon 11.6
     * Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal. See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
