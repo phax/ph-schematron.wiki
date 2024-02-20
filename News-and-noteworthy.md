@@ -11,6 +11,7 @@
     * Renamed all implementing classes `SchematronXSLTValidator*` to `SchematronOutputValidator*`
     * Renamed methods `ISchematronXSLTBasedResource.(get|set)XSLTValidator` to `(get|set)OutputValidator`
     * Added new `SchematronDebug` debug log methods
+    * Removed the experimental parallel validation in `PSXPathBoundSchema`
 * v7.1.3 - 2023-12-06
     * Updated to Saxon 11.6
     * Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal. See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
