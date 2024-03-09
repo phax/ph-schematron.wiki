@@ -1,6 +1,6 @@
 # Releases
 
-* v8.0.0 - work in progress
+* v8.0.0 - 2024-03-09
     * Updated to Saxon 12.4
     * Updated to ph-commons 11.1.4
     * Updated to jvnet JAXB Maven Plugin
@@ -8,10 +8,12 @@
     * All deprecated elements, marked as "forRemoval" were removed
     * Renamed interface `ISchematronXSLTValidator` to `ISchematronOutputValidator`
     * Renamed method `ISchematronXSLTValidator.getSchematronValidity` to `ISchematronOutputValidator.getSchematronOutputValidity`
-    * Renamed all implementing classes `SchematronXSLTValidator*` to `SchematronOutputValidator*`
-    * Renamed methods `ISchematronXSLTBasedResource.(get|set)XSLTValidator` to `(get|set)OutputValidator`
+    * Renamed all implementing classes `SchematronXSLTValidator*` to `SchematronOutputValidityDeterminator*`
+    * Renamed methods `ISchematronXSLTBasedResource.(get|set)XSLTValidator` to `(get|set)OutputValidityDeterminator`
     * Added new `SchematronDebug` debug log methods
     * Removed the experimental parallel validation in `PSXPathBoundSchema`
+    * Removed the constructors of `SchematronResourcePure` with a `boolean bLenient` parameter. Use the version without it and call `setLenient(boolean)` instead
+    * Honoring the `@subject` attribute in the Pure implementation. See [#133](https://github.com/phax/ph-schematron/issues/133) - thx @ericlop 
 * v7.1.3 - 2023-12-06
     * Updated to Saxon 11.6
     * Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal. See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
