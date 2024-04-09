@@ -1,5 +1,7 @@
 # Releases
 
+* v8.0.1 - work in progress
+    * The default SVRL to error level mapper changed `caution` from `WARNING` to `INFORMATION` according to [official sources](https://schematron.com/document/141.html). See [#168](https://github.com/phax/ph-schematron/issues/168) - thx @costas80
 * v8.0.0 - 2024-03-09
     * Updated to Saxon 12.4
     * Updated to ph-commons 11.1.4
