@@ -1,6 +1,7 @@
 * [[Home]]
+* [[Schematron Best Practises]]
 * [[News and noteworthy]]
-* [[License]]
 * [[Maven plugin]]
 * [[ANT tasks]]
 * [[Migrations]]
+* [[License]]
