@@ -3,6 +3,7 @@
 * v8.0.1 - work in progress
     * Updated to Saxon 12.5
     * The default SVRL to error level mapper changed `caution` from `WARNING` to `INFORMATION` according to [official sources](https://schematron.com/document/141.html). See [#168](https://github.com/phax/ph-schematron/issues/168) - thx @costas80
+    * Improved the error handling in "pure" mode, in case a test expression does not evaluate properly. See [#171](https://github.com/phax/ph-schematron/issues/171) - thx @gediminasre
 * v8.0.0 - 2024-03-09
     * Updated to Saxon 12.4
     * Updated to ph-commons 11.1.4
