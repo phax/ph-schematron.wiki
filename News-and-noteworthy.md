@@ -1,7 +1,9 @@
 # Releases
 
-* v8.0.2 - work in progress
+* v8.0.2 - 2024-07-29
+    * Updated to SchXslt 1.10
     * [pure] Improved the type auto detection for "for loop expressions". See [#173](https://github.com/phax/ph-schematron/issues/173) - thx @bertrand-lorentz
+    * [pure] Improved the type auto detection for "filter expressions". See [#175](https://github.com/phax/ph-schematron/issues/175) - thx @bertrand-lorentz
 * v8.0.1 - 2024-07-17
     * Updated to Saxon 12.5
     * The default SVRL to error level mapper changed `caution` from `WARNING` to `INFORMATION` according to [official sources](https://schematron.com/document/141.html). See [#168](https://github.com/phax/ph-schematron/issues/168) - thx @costas80
