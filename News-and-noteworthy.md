@@ -1,5 +1,7 @@
 # Releases
 
+* v8.0.3 - work in progress
+    * Provided the possibility to customize the created `TransformerFactory` used for XSLT transformations. See [#176](https://github.com/phax/ph-schematron/issues/176) - thx @SvenHaul
 * v8.0.2 - 2024-07-29
     * Updated to SchXslt 1.10
     * [pure] Improved the type auto detection for "for loop expressions". See [#173](https://github.com/phax/ph-schematron/issues/173) - thx @bertrand-lorentz
