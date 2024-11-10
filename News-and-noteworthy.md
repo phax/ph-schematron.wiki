@@ -1,5 +1,7 @@
 # Releases
 
+* v8.0.4 - work in progress
+    * Updated to SchXslt 1.10.1
 * v8.0.3 - 2024-08-23
     * Provided the possibility to customize the created `TransformerFactory` used for XSLT transformations. See [#176](https://github.com/phax/ph-schematron/issues/176) - thx @SvenHaul
     * [pure] Fixed variable evaluation order. See [#177](https://github.com/phax/ph-schematron/issues/177) and [PR #178](https://github.com/phax/ph-schematron/pull/178) - thx @bertrand-lorentz
