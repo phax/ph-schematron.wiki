@@ -1,7 +1,7 @@
 # Releases
 
 * v8.0.5 - 2024-12-18
-    * Added method `PSReader.setSchematronIncludeResolver` to define a custom Schematron Include resolver
+    * [pure] Added method `PSReader.setSchematronIncludeResolver` to define a custom Schematron include resolver
 * v8.0.4 - 2024-12-05
     * Updated to SchXslt 1.10.1
     * The XSLT binding will emit the attribute `documents` for SVRL element `active-pattern` parallel to the previous `document` to ensure ISO 2016 compliance.
