@@ -1,5 +1,5 @@
 * [[Home]]
-* [[Schematron Best Practises]]
+* [[Schematron Best Practices]]
 * [[News and noteworthy]]
 * [[Maven plugin]]
 * [[ANT tasks]]
