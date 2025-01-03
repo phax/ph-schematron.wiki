@@ -29,7 +29,13 @@ The possible configuration parameters are:
 * `overwriteWithoutQuestion` - Overwrite existing Schematron files without notice? If this is set to `false` than existing XSLT files are not overwritten. Default is `true`.
 * `phaseName` - Define the phase to be used for XSLT creation. By default the `defaultPhase` attribute of the Schematron file is used.
 * `languageCode` - Define the language code for the XSLT creation. Default is `null` which means English. Supported language codes are: cs, de, en, fr, nl.
-  * `parameters` (since v5.0.2) - A map to provide custom parameter for the Schematron XSLTs (as in `allow-foreign`). Example:
+* `parameters` (since v5.0.2) - A map to provide custom parameter for the Schematron XSLTs (as in `allow-foreign`).
+* `forceCacheResult` (since v5.2.1) - Force caching the created XSLT? Defaults to `false`.
+* `xsltHeader` (since v6.2.2) - A constant header string that should be added to all XSLT files, e.g. as a version number etc.
+* `showProgress` (since v6.2.8) - If the transformation of a Schematron to XSLT takes longer than 5 seconds, a message is displayed every 5 seconds to inform you that the transformation is still in progress. This is enabled by default.
+* `stopOnError` (since v6.3.2) - If an error occurs, shall the conversion stop or shall the next file be tried? For backwards compatibility reason, this is enabled by default.
+
+Example:
 
 ```xml
 <configuration>
