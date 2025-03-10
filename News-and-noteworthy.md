@@ -1,5 +1,7 @@
 # Releases
 
+* v8.0.6 - work in progress
+    * Updated SVRL XML Schema to support specific SchXslt elements (`metadata`, `suppressed-rule`, `message-code` and `message-category`)
 * v8.0.5 - 2024-12-18
     * [pure] Added method `PSReader.setSchematronIncludeResolver` to define a custom Schematron include resolver
 * v8.0.4 - 2024-12-05
