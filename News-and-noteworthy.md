@@ -1,5 +1,7 @@
 # Releases
 
+* v8.0.7 - work in progress
+    * Updated to Saxon 12.6
 * v8.0.6 - 2025-03-10
     * Updated SVRL XML Schema to support specific SchXslt elements (`metadata`, `suppressed-rule`, `message-code` and `message-category`)
 * v8.0.5 - 2024-12-18
