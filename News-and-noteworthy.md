@@ -1,6 +1,6 @@
 # Releases
 
-v9.0.1 - work in progress
+v9.0.1 - 2025-09-04
 * The XSLT based transformations use the `Source` based source as the basis. See [#192](https://github.com/phax/ph-schematron/pull/192) - thx @Lukvargen
 
 v9.0.0 - 2025-08-25
