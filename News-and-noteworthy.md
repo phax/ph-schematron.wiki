@@ -1,5 +1,8 @@
 # Releases
 
+v9.0.1 - work in progress
+* The XSLT based transformations use the `Source` based source as the basis. See [#192](https://github.com/phax/ph-schematron/pull/192) - thx @Lukvargen
+
 v9.0.0 - 2025-08-25
 * Requires Java 17 as the minimum version
 * Updated to ph-commons 12.0.0
