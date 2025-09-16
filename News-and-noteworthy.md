@@ -1,5 +1,8 @@
 # Releases
 
+v9.0.2 - work in progress
+* Updated to Saxon 12.9
+
 v9.0.1 - 2025-09-04
 * The XSLT based transformations use the `Source` based source as the basis. See [#192](https://github.com/phax/ph-schematron/pull/192) - thx @Lukvargen
 
