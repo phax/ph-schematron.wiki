@@ -1,7 +1,9 @@
 # Releases
 
-v9.0.2 - work in progress
+v9.1.0 - 2025-11-16
 * Updated to Saxon 12.9
+* Updated to ph-commons 12.1.0
+* Using JSpecify annotations
 
 v9.0.1 - 2025-09-04
 * The XSLT based transformations use the `Source` based source as the basis. See [#192](https://github.com/phax/ph-schematron/pull/192) - thx @Lukvargen
