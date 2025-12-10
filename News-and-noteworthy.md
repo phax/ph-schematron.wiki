@@ -1,5 +1,8 @@
 # Releases
 
+v9.1.2 - work in progress
+* Updated to SchXslt2 v1.7.1
+
 v9.1.1 - 2025-12-10
 * Added new enumeration `ESchematronEngine` to list the supported engines
 * Added new submodule `ph-schematron-schxslt2` that deals with SchXslt2 (requiring XSLT 3.0 engine)
