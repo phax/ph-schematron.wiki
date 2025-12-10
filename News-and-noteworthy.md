@@ -1,5 +1,10 @@
 # Releases
 
+v9.1.1 - 2025-12-10
+* Added new enumeration `ESchematronEngine` to list the supported engines
+* Added new submodule `ph-schematron-schxslt2` that deals with SchXslt2 (requiring XSLT 3.0 engine)
+* The Maven Plugin goal `convert` can now handle different Schematron engines via the new `schematronEngine` parameter
+
 v9.1.0 - 2025-11-16
 * Updated to Saxon 12.9
 * Updated to ph-commons 12.1.0
