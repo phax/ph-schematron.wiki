@@ -25,21 +25,21 @@ v8.0.6 - 2025-03-10
 * Updated SVRL XML Schema to support specific SchXslt elements (`metadata`, `suppressed-rule`, `message-code` and `message-category`)
 
 v8.0.5 - 2024-12-18
-* [pure] Added method `PSReader.setSchematronIncludeResolver` to define a custom Schematron include resolver
+* (pure) Added method `PSReader.setSchematronIncludeResolver` to define a custom Schematron include resolver
 
 v8.0.4 - 2024-12-05
 * Updated to SchXslt 1.10.1
 * The XSLT binding will emit the attribute `documents` for SVRL element `active-pattern` parallel to the previous `document` to ensure ISO 2016 compliance.
-* [pure] Fixed a concurrency issue with XPath variables in multi-threaded environments. See [#182](https://github.com/phax/ph-schematron/issues/182) and [#183](https://github.com/phax/ph-schematron/pull/183) - thx @bertrand-lorentz
+* (pure) Fixed a concurrency issue with XPath variables in multi-threaded environments. See [#182](https://github.com/phax/ph-schematron/issues/182) and [#183](https://github.com/phax/ph-schematron/pull/183) - thx @bertrand-lorentz
 
 v8.0.3 - 2024-08-23
 * Provided the possibility to customize the created `TransformerFactory` used for XSLT transformations. See [#176](https://github.com/phax/ph-schematron/issues/176) - thx @SvenHaul
-* [pure] Fixed variable evaluation order. See [#177](https://github.com/phax/ph-schematron/issues/177) and [PR #178](https://github.com/phax/ph-schematron/pull/178) - thx @bertrand-lorentz
+* (pure) Fixed variable evaluation order. See [#177](https://github.com/phax/ph-schematron/issues/177) and [PR #178](https://github.com/phax/ph-schematron/pull/178) - thx @bertrand-lorentz
 
 v8.0.2 - 2024-07-29
 * Updated to SchXslt 1.10
-* [pure] Improved the type auto detection for "for loop expressions". See [#173](https://github.com/phax/ph-schematron/issues/173) - thx @bertrand-lorentz
-* [pure] Improved the type auto detection for "filter expressions". See [#175](https://github.com/phax/ph-schematron/issues/175) - thx @bertrand-lorentz
+* (pure) Improved the type auto detection for "for loop expressions". See [#173](https://github.com/phax/ph-schematron/issues/173) - thx @bertrand-lorentz
+* (pure) Improved the type auto detection for "filter expressions". See [#175](https://github.com/phax/ph-schematron/issues/175) - thx @bertrand-lorentz
 
 v8.0.1 - 2024-07-17
 * Updated to Saxon 12.5
