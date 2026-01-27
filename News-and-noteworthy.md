@@ -1,7 +1,7 @@
 # Releases
 
 v9.1.2 - work in progress
-* Updated to SchXslt2 v1.7.2
+* Updated to SchXslt2 v1.8
 
 v9.1.1 - 2025-12-10
 * Added new enumeration `ESchematronEngine` to list the supported engines
