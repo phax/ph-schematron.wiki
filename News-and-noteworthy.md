@@ -1,6 +1,6 @@
 # Releases
 
-v9.2.0 - work in progress
+v9.2.0 - 2026-05-31
 * Updated to SchXslt2 v1.10.3
 * **`ph-schematron-pure` migrated from JAXP XPath to the Saxon s9api.** Schematron expressions are now compiled and evaluated as **XPath 3.1** (default; configurable via the new `EXPathVersion` enum — supports `1.0` / `2.0` / `3.0` / `3.1` / `4.0`). User-facing entry points (`SchematronResourcePure`, `IPSBoundSchema`, `IPSValidationHandler`, `IPSErrorHandler`) keep their DOM `Node` / `NodeList` signatures; the breaking changes are concentrated in `IXPathConfig` / `XPathConfig` / `XPathConfigBuilder` and in the bound-schema internals. See the [Migrations](https://github.com/phax/ph-schematron/wiki/Migrations) wiki page.
 * (pure) `XPathConfigBuilder` replaces `setXPathFactory(...)` / `setXPathFactoryClass(...)` / `setGlobalXPathFactory(...)` / `setXPathVariableResolver(...)` / `setXPathFunctionResolver(...)` with `setProcessor(Processor)`, `setXPathVersion(EXPathVersion)`, `addExtensionFunction(ExtensionFunction)` / `addAllExtensionFunctions(...)`, and `addExternalVariable(QName, XdmValue)` / `addAllExternalVariables(...)`.
