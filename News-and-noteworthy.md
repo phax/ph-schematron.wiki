@@ -16,6 +16,7 @@ v10.0.0 - WIP
 * **`SchematronValidationMojo` now supports `schxslt2`.** The Maven plugin's `validate` goal previously only handled `schxslt` (v1);
   selecting `schematronProcessingEngine="schxslt2"` now resolves to `SchematronResourceSchXslt2` (SchXslt v2 / XSLT 3).
   The `phaseName`, `languageCode` and `parameters` parameters apply.
+* **Ant task now supports `schxslt2`.** The Ant `Schematron` task gained a `SCHXSLT2` engine branch resolving to `SchematronResourceSchXslt2` (SchXslt v2 / XSLT 3), so it now handles all six engine values (`pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`) just like the `validate` goal. The `ph-schematron-schxslt2` dependency was added to `ph-schematron-ant-task`.
 * **`ph-telemetry` integration.** Both `SchematronResourcePureXPath` and `SchematronResourcePureXslt` expose `setTelemetry(boolean)` and `setPerAssertionTelemetry(boolean)`.
   When enabled, the engines emit OpenTelemetry-shaped spans (`schematron.validate`, `schematron.parse`, `schematron.preprocess`, `schematron.generate`, `schematron.compile`, `schematron.execute`, optional `schematron.assertion`), counters (`schematron.assertions.failed`, `schematron.reports.fired`, `schematron.rules.fired`, `schematron.patterns.active`) and a `schematron.validate.duration` histogram.
   Zero runtime cost when no `ITelemetryTracerSPI` / `ITelemetryMeterSPI` is registered — ph-telemetry degrades to no-op silently.

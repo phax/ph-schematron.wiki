@@ -295,7 +295,7 @@ Public XML parameter **names are unchanged** (`schematronProcessingEngine`, `for
 
 * **`validate` goal (`SchematronValidationMojo`)** now handles all six engines &mdash; `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`. In v9 the validation goal only handled `pure`, `schematron` and `xslt`; **SchXslt (v1 and v2) and `pure-xslt` are newly usable here.** `phaseName`, `languageCode` and `parameters` apply.
 * **`convert` goal (`Schematron2XSLTMojo`)** additionally accepts `pure-xslt` (because `PURE_XSLT` is XSLT-based). Supported convert engines: `iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt` (`pure-xpath` is still rejected, as it produces no XSLT).
-* **Ant task `Schematron`** now handles `pure-xslt` too, but **does not yet handle `schxslt2`** &mdash; passing `schxslt2` to the Ant task falls through to an error. Use the Maven plugin (or `SchematronResourceSchXslt2` directly) if you need SchXslt 2 from a build.
+* **Ant task `Schematron`** now handles both `pure-xslt` and `schxslt2` too. All six engine values (`pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`) are supported, matching the `validate` goal.
 
 ## v9.1 &rarr; v9.2
 
