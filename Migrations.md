@@ -3,23 +3,57 @@ It is highly recommended to only perform a step of one major version, and not sk
 
 ## v9.2 &rarr; v10.0
 
-v10 introduces two new Maven modules. The split is a pure restructuring: existing behaviour is unchanged, but consumers who use the affected classes must update their Maven coordinates and, for the model layer, their Java imports.
+v10 is a **major restructuring** release. Most changes are backward compatible (old names kept as deprecated aliases, old configuration strings still accepted), but there are a handful of genuinely breaking changes &mdash; concentrated in the **SVRL JAXB model**, the **PS data model**, and the **`ESchematronEngine` enum constants**. Read the "At a glance" table first, then the section relevant to how you use the library.
 
-### Engine naming: pure-xpath / pure-xslt
+Nothing about the *validation results* changes for a typical consumer that only calls `getSchematronValidity(...)` / `applySchematronValidationToSVRL(...)` on a pre-built `SchematronResource*`. The breaking items only bite if you (a) parse the SVRL JAXB model yourself, (b) walk/edit the `PSSchema` model, (c) reference `ESchematronMode` / `ESchematronEngine.PURE` in Java, or (d) depend on the moved Maven artifacts / renamed packages.
 
-The two pure-Java engines are now consistently named `pure-xpath` (the XPath-only engine, previously just "pure") and `pure-xslt` (the new in-v10 Saxon-native engine that emits XSLT 3.0 in Java and runs it through Saxon `s9api`). Concretely:
+### At a glance
 
-| v9.2 / pre-rename | v10.0 canonical |
-|---|---|
-| Class `com.helger.schematron.pure.SchematronResourcePure` | Same class, now `@Deprecated(since="10.0.0", forRemoval=false)`. The new canonical name is `com.helger.schematron.pure.SchematronResourcePureXPath`, which is a thin source-compatible subclass with covariant factory return types. Existing code continues to compile; new code should use the new name. |
-| Module artifact `ph-schematron-pure` | **Unchanged** &mdash; artifactId stays `ph-schematron-pure` for source compatibility. The on-disk module folder is `ph-schematron-pure-xpath/` to reflect the new naming. |
-| Module artifact `ph-schematron-pure-saxon` (introduced earlier in the v10 cycle) | Renamed to `ph-schematron-pure-xslt`. Folder renamed to `ph-schematron-pure-xslt/`. |
-| Class `com.helger.schematron.puresaxon.SchematronResourceSaxon` | Renamed to `com.helger.schematron.purexslt.SchematronResourcePureXSLT`. Package and class both renamed. No alias kept &mdash; the module was new in v10, no v9 consumers exist. |
-| Maven plugin / Ant task `schematronProcessingEngine` values | `pure-xpath` and `pure-xslt` added. `pure` is preserved as an alias for `pure-xpath`. The pre-merge id `pure-saxon` is accepted as a legacy alias for `pure-xslt`. |
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **Modules** | New `ph-schematron-isosch`, `ph-schematron-model`, `ph-schematron-pure-xslt` | Maven only | Add the new dependency if you used the moved classes |
+| **Packages** | Model packages drop the `.pure.` segment | Source | Update imports (sed snippet below) |
+| **Engine enum** | `ESchematronMode` deprecated; `ESchematronEngine.PURE` renamed to `PURE_XPATH` | Source (Java) | Use `ESchematronEngine`; rename `PURE`&rarr;`PURE_XPATH` |
+| **Entry point** | `SchematronResourcePure` &rarr; `SchematronResourcePureXPath` | Optional | Old name works (deprecated); adopt when convenient |
+| **New engine** | `SchematronResourcePureXslt` (pure-Java XSLT 3.0) | Additive | Opt-in |
+| **Builders** | New fluent `builder()` / `buildCached()` / `buildUncached()` API | Additive | Old `from*(...)` factories + some setters deprecated |
+| **SVRL model** | JAXB iterator renamed; `getFlag()` &rarr; `List`; typed content getters; elements removed | **Yes** | See [SVRL](#svrl-changes) below |
+| **PS model** | `getAllPatterns()` no longer returns `<group>`s; `PSPattern`/`PSGroup` are siblings | **Yes** | See [PS model](#ps-model-changes) below |
+| **`ESchematronVersion.LATEST`** | Now resolves to `SCHEMATRON_2025` (was 2020) | Behavioural | Pin an explicit version if you relied on 2020 |
+| **Telemetry** | Optional OpenTelemetry spans/metrics | Additive | Opt-in |
+| **Maven plugin / Ant** | `validate` goal now supports SchXslt & `pure-xslt` | Additive | Config strings unchanged |
 
-`SchematronResourcePure` &rarr; `SchematronResourcePureXPath` is **optional**: the old name continues to work, just emits a deprecation warning at the type declaration site. Adopt the new name when convenient.
+### Dependencies and build
 
-### New module: `ph-schematron-isosch`
+* **ph-commons** `12.2.6` &rarr; `12.3.2`.
+* **Saxon-HE** stays at `12.9`.
+* **Minimum Java stays at 17** (unchanged since v9.0.0).
+* **New transitive dependency `ph-telemetry`** (`com.helger.telemetry:ph-telemetry`, currently `1.0.1`) is pulled in by the pure engines. It is a no-op unless you register a telemetry SPI &mdash; see [Telemetry](#telemetry-opt-in). If you *already* declared `ph-telemetry` directly, note its coordinates moved from the old `com.helger.commons` groupId to the standalone `com.helger.telemetry` groupId; the Java package `com.helger.telemetry` is unchanged, so only your `<dependency>` `<groupId>` needs updating.
+
+### New reactor order
+
+```
+ph-schematron-testfiles
+ph-schematron-api
+ph-schematron-xslt
+ph-schematron-isosch      (new)
+ph-schematron-schxslt
+ph-schematron-schxslt2
+ph-schematron-model       (new)
+ph-schematron-pure-xpath  (folder renamed; artifactId stays ph-schematron-pure)
+ph-schematron-pure-xslt   (new)
+ph-schematron-validator
+ph-schematron-maven-plugin
+ph-schematron-ant-task
+ph-schematron-benchmarks  (new, build-internal JMH benchmarks — not a consumer dependency)
+ph-schematron-it          (new, build-internal integration tests — not a consumer dependency)
+```
+
+---
+
+### Module restructuring
+
+#### New module: `ph-schematron-isosch`
 
 The "SCH &rarr; XSLT preprocessing" half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain `iso_dsdl_include.xsl` &rarr; `iso_abstract_expand.xsl` &rarr; `iso_svrl_for_xslt2.xsl`) was extracted into a new module `ph-schematron-isosch`. `ph-schematron-xslt` keeps only the "apply a pre-built XSLT to an XML instance" side.
 
@@ -46,7 +80,7 @@ Package names are **not** changed &mdash; only the Maven artifact moves. If your
 
 If you only use `SchematronResourceXSLT` (apply a pre-built XSLT), you continue depending on `ph-schematron-xslt` and need nothing new.
 
-### New module: `ph-schematron-model`
+#### New module: `ph-schematron-model`
 
 The engine-agnostic data model, SCH XML reader/writer, error handler types and the preprocessor were extracted from `ph-schematron-pure` into a new module `ph-schematron-model`. The bound-schema, binding, XPath and validation layers stay in `ph-schematron-pure`. The packages were also **renamed** to drop the `.pure.` segment (it no longer reflects the artifact they live in).
 
@@ -71,21 +105,197 @@ find . -name '*.java' -type f -print0 | xargs -0 sed -i.bak \
 
 Consumers that depend on `ph-schematron-pure` get the new module transitively and do not need a new explicit Maven dependency. Consumers that only need to read, write, preprocess or hold the Schematron data model without validating may depend on `ph-schematron-model` directly &mdash; it is much smaller than `ph-schematron-pure` (no Saxon, no binding, no XPath evaluation).
 
-### New reactor order
+#### Pure engines renamed: `pure-xpath` / `pure-xslt`
 
+The two pure-Java engines are now consistently named `pure-xpath` (the XPath-only engine, previously just "pure") and `pure-xslt` (the new in-v10 Saxon-native engine that emits XSLT 3.0 in Java and runs it through Saxon `s9api`).
+
+| v9.2 / pre-rename | v10.0 canonical |
+|---|---|
+| Class `com.helger.schematron.pure.SchematronResourcePure` | Kept, now `@Deprecated(since="10.0.0", forRemoval=false)`. New canonical name `com.helger.schematron.pure.SchematronResourcePureXPath` &mdash; a thin source-compatible subclass with covariant factory return types. Existing code keeps compiling; new code should use the new name. |
+| Module folder `ph-schematron-pure` | Renamed on disk to `ph-schematron-pure-xpath/`. **The artifactId stays `ph-schematron-pure`** for source compatibility &mdash; your `<dependency>` is unchanged. |
+| Class `com.helger.schematron.puresaxon.SchematronResourceSaxon` (interim v10 name) | Renamed to `com.helger.schematron.purexslt.SchematronResourcePureXslt` (note the casing: `PureXslt`, not `PureXSLT`). Module folder `ph-schematron-pure-xslt/`, artifactId `ph-schematron-pure-xslt`. No alias kept &mdash; the module was new in v10, no v9 consumers exist. |
+
+`SchematronResourcePure` &rarr; `SchematronResourcePureXPath` is **optional**: the old name continues to work, just emits a deprecation warning at the type declaration site. Adopt the new name when convenient.
+
+#### New engine: `ph-schematron-pure-xslt`
+
+A brand-new pure-Java engine that generates an XSLT 3.0 stylesheet from the parsed `PSSchema` (no external ISO Schematron stylesheet chain) and runs it through Saxon `s9api`. Entry point `com.helger.schematron.purexslt.SchematronResourcePureXslt` accepts a `URIResolver`, `ErrorListener` and a configurable XSLT version, and supports `<xsl:*>` pass-through (`xsl:function`, `xsl:key`, `xsl:include`, …) from foreign children of `<sch:schema>` as well as `<xsl:choose>`-bodied `<sch:let>`.
+
+It also ships `com.helger.schematron.purexslt.xslt.SchematronToXsltConverter` &mdash; a stand-alone SCH &rarr; XSLT tool that emits to a W3C DOM `Document` / `String` / `OutputStream` / `Writer` / `File`. To avoid clashing with the ISO-XSLT engine's similarly named types, this engine's classes use the `PureXslt*` prefix (`PureXsltStylesheetGenerator`, `PureXsltQueryBindingTransform`, `PureXsltTelemetry`, `EPureXsltVersion`).
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-pure-xslt</artifactId>
+  <version>10.0.0</version>
+</dependency>
 ```
-ph-schematron-testfiles
-ph-schematron-api
-ph-schematron-xslt
-ph-schematron-isosch     (new)
-ph-schematron-schxslt
-ph-schematron-schxslt2
-ph-schematron-model      (new)
-ph-schematron-pure
-ph-schematron-validator
-ph-schematron-maven-plugin
-ph-schematron-ant-task
+
+---
+
+### Engine selection: `ESchematronMode` &rarr; `ESchematronEngine`
+
+`ESchematronMode` (in `ph-schematron-api`, package `com.helger.schematron`) is now `@Deprecated(since="10.0.0", forRemoval=true)`. It has been merged into `ESchematronEngine`, which is the single authoritative engine selector. `ESchematronMode` still exists and still works; every value carries a bridge method `toEngine()`, and every string id it recognised is still accepted by `ESchematronEngine.getFromIDOrNull(String)`.
+
+Two changes are **source-breaking for Java code** that names enum constants:
+
+1. **`ESchematronEngine.PURE` was renamed to `ESchematronEngine.PURE_XPATH`.** A deprecated compatibility field `public static final ESchematronEngine PURE = PURE_XPATH;` is kept, so `ESchematronEngine.PURE` still compiles &mdash; but you should migrate to `PURE_XPATH`.
+2. **New constant `ESchematronEngine.XSLT_PREBUILT`** (the former `ESchematronMode.XSLT`, id `"xslt"`), plus the new **`PURE_XSLT`** engine.
+
+`ESchematronEngine` constants and accepted string ids (all pre-v10 ids still resolve):
+
+| Constant | Canonical id | Accepted aliases |
+|----------|--------------|------------------|
+| `PURE_XPATH` | `pure-xpath` | `pure` |
+| `PURE_XSLT` | `pure-xslt` | `pure-saxon` |
+| `ISO_SCHEMATRON` | `iso-schematron` | `iso`, `isoschematron`, `schematron`, `sch` |
+| `SCHXSLT1` | `schxslt` | `schxslt1`, `schxslt-xslt2` |
+| `SCHXSLT2` | `schxslt2` | &mdash; |
+| `XSLT_PREBUILT` | `xslt` | &mdash; |
+
+`ESchematronMode` &rarr; `ESchematronEngine` value mapping:
+
+| `ESchematronMode` (v9) | `ESchematronEngine` (v10) |
+|---|---|
+| `PURE` / `PURE_XPATH` | `PURE_XPATH` |
+| `PURE_XSLT` | `PURE_XSLT` |
+| `SCHEMATRON` | `ISO_SCHEMATRON` |
+| `SCHXSLT_XSLT2` | `SCHXSLT1` |
+| `XSLT` | `XSLT_PREBUILT` |
+
+**Developer action:** replace `ESchematronMode` with `ESchematronEngine` (or call `.toEngine()`); rename the constants `PURE`&rarr;`PURE_XPATH` and mode-`XSLT`&rarr;`XSLT_PREBUILT`. String-based configuration (e.g. `schematronProcessingEngine="schematron"`) needs **no change**.
+
+---
+
+### New fluent builder API
+
+Every `SchematronResource*` class gained a nested `Builder` plus static factory methods. This is **additive** &mdash; existing single-argument constructors (e.g. `new SchematronResourceSCH(IReadableResource)`) are **not** deprecated.
+
+New per-class API (illustrated with `SchematronResourceSCH`; the same shape exists on `SchematronResourcePureXPath`, `SchematronResourcePureXslt`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`):
+
+* **Static factories returning a `Builder`:** `builder(IReadableResource)`, `builderFromClassPath(...)`, `builderFromFile(...)`, `builderFromURL(...)`, `builderFromInputStream(...)`, `builderFromByteArray(...)`, `builderFromString(...)`.
+* **Fluent setters on `Builder`:** `useCache`, `lenient`, `entityResolver`, `phase`, `languageCode`, `errorListener`, `uriResolver`, `parameter` / `parameters`, `forceCacheResult`, `transformerFactoryCustomizer`, `telemetry(...)`, `perAssertionResultTelemetry`, `perRuleExecutionTelemetry`, `outputValidityDeterminator`, `validateSVRL`, `cache`.
+* **Terminal methods:**
+  * `build()` &mdash; lazy compile (existing semantics).
+  * `buildCached()` / `buildCached(cache)` &mdash; eagerly compile through the cache.
+  * `buildUncached()` &mdash; eagerly compile once, bypassing the cache (fail-fast).
+* **One-shot convenience returning the resource:** `compileCached(...)`, `compileUncached(...)`.
+
+```java
+final SchematronResourceSCH aSCH = SchematronResourceSCH.builderFromFile ("rules.sch")
+    .phase ("full")
+    .languageCode ("en")
+    .buildUncached ();   // compiles immediately, throws on error
 ```
+
+The following are now `@Deprecated(since="10.0.0", forRemoval=false)` in favour of the builder (they keep working):
+
+* The old static factories `fromClassPath(...)`, `fromFile(...)`, `fromURL(...)`, `fromInputStream(...)`, `fromByteArray(...)`, `fromString(...)` &rarr; use `builderFrom*(...)`.
+* The mutating setters `setPhase(String)`, `setLanguageCode(String)`, `setForceCacheResult(boolean)` &rarr; configure via the `Builder`.
+
+#### Cache SPI (advanced)
+
+A generic compilation-cache abstraction was published in `ph-schematron-api`, package `com.helger.schematron.api.cache`: `ISchematronCompilationCacheKey` (marker), `ISchematronCompilation<ARTIFACT>` (a single compilation step: `getResource()`, `getCacheKey()`, `canCacheResult()`, `compile()`), and `AbstractSchematronCache<CFG, ARTIFACT>`. Each engine now exposes a value/compilation class via `resource.toConfig()` (`SchematronSCHConfig`, `SchematronPureXPathConfig`, `SchematronPureXsltConfig`, `SchematronSchXslt_XSLT2Config`, `SchematronSchXslt2Config`, `SchematronXSLTConfig`). Ordinary callers are unaffected; this only matters if you implement a custom engine cache or drive compilation manually. There is **no** new public "validator" interface to implement (an `ISchematronValidator` family was prototyped mid-cycle but removed before release).
+
+---
+
+### SVRL changes
+
+This is the area most likely to break a consumer that inspects validation output. Two independent things changed: the **emitted SVRL XML** was made conformant with the official SVRL / SVRL 2025, and the **generated JAXB model** changed shape accordingly.
+
+#### Emitted SVRL XML (what the engines produce)
+
+The SVRL namespace is unchanged (`http://purl.oclc.org/dsdl/svrl`). Output differences:
+
+* **`<svrl:text>` is now emitted last** inside `failed-assert` / `successful-report` (after `diagnostic-reference` / `property-reference`), instead of first. Do not rely on `text` being the first child.
+* **Rich attributes (`see`, `icon`, `fpi`, `xml:lang`, `xml:space`) moved off the message element and into the `<svrl:text>` element** for `failed-assert`, `successful-report` and `diagnostic-reference`.
+* **`fired-rule` no longer carries rich attributes** &mdash; only `context`, `id`, `role` and properties remain.
+* **`diagnostic-reference` content is now wrapped in `<svrl:text>`** rather than being applied directly.
+* **`active-pattern/@document` is gone; only `@documents` is emitted** (they were emitted in parallel since v8.0.4; the singular form is now dropped).
+* **An empty `flag` attribute is no longer written** &mdash; `flag` appears only when non-empty.
+* `schematron-output/@title` and `@schemaVersion` are still emitted by the XSLT engine.
+
+If you have code (or XSLT/XPath, or golden-file tests) that reads SVRL by attribute position or expects rich attributes on the assert/report element, update it.
+
+#### SVRL XSD (`svrl.xsd`)
+
+* `flag`: `xs:NMTOKEN` &rarr; **list of `xs:token`** (drives the JAXB `getFlag()` type change below).
+* New `severity` attribute (`xs:string`) on assert/report.
+* `role`: `xs:NMTOKEN` &rarr; `xs:string`; `phase`: `xs:NMTOKEN` &rarr; `xs:string` (loosened; Java type stays `String`).
+* New `active-group` element (alongside `active-pattern`).
+* `failed-assert` / `successful-report` content model changed from a mixed `<xs:choice>` to a typed `<xs:sequence>` (`diagnostic-reference*`, `property-reference*`, `text`).
+* **Removed elements: `message-code`, `message-category`, `suppressed-rule`** (these SchXslt extension elements added in v8.0.6 are gone from the model; unknown foreign-namespace content is still accepted via `xs:any` on `schematron-output`).
+
+#### SVRL JAXB model (`com.helger.schematron.svrl.jaxb`) — breaking
+
+The package and target namespace are unchanged, but generated method names changed. If you walk or build the SVRL model directly:
+
+| v9 | v10 |
+|----|-----|
+| `SchematronOutputType.getActivePatternAndFiredRuleAndFailedAssert()` | **`getActivePatternOrActiveGroupAndFiredRule()`** (and matching `addActivePatternOrActiveGroupAndFiredRule(...)`) |
+| `FailedAssert.getFlag()` / `SuccessfulReport.getFlag()` &rarr; `String` | **`List<String>`** (new helpers `hasFlagEntries()`, `getFlagAtIndex(int)`, `addFlag(...)`) |
+| &mdash; | new `getSeverity()` on `FailedAssert` / `SuccessfulReport` |
+| `getDiagnosticReferenceOrPropertyReferenceOrText()` &rarr; `List<Object>` | split into typed `getDiagnosticReference()` (`List<DiagnosticReference>`), `getPropertyReference()` (`List<PropertyReference>`), `getText()` (single `Text`) |
+| `ActivePattern` only | new concrete classes `ActivePattern` **and** `ActiveGroup` |
+
+#### SVRL helper API (`com.helger.schematron.svrl`)
+
+* Public **method signatures on `SVRLHelper`, `SVRLFailedAssert`, `SVRLSuccessfulReport` are unchanged** (only their bodies were updated to use the new typed getters).
+* Six `SVRLHelper` methods are now `@Deprecated(since="10.0.0", forRemoval=true)` because the JAXB model now exposes typed getters directly: `getAllDiagnosticReferences(FailedAssert)`, `getAllPropertyReferences(FailedAssert)`, `getText(FailedAssert)` and the three `SuccessfulReport` equivalents. Migrate to the model getters (`aFA.getDiagnosticReference()`, `aFA.getPropertyReference()`, `aFA.getText()`).
+* **`ISVRLErrorLevelDeterminator` precedence changed.** The default resolution order for the error level of a failed-assert / successful-report is now **`severity` &rarr; first `flag` entry &rarr; `role`** (was `flag` &rarr; `role`). If you supply a custom `ISVRLErrorLevelDeterminator`, mirror the new precedence and read `flag` from the list (e.g. `hasFlagEntries() ? getFlagAtIndex(0) : null`).
+
+---
+
+### PS model changes
+
+Beyond the package move (above), the PS data model gained ISO/IEC 19757-3 **edition awareness** (2006 / 2016 / 2020 / 2025) and grew new element types. Most of this is additive, but three items are breaking or behavioural for code that walks or edits `PSSchema`.
+
+#### `<group>` support &mdash; `getAllPatterns()` no longer sees everything (breaking, silent)
+
+2025 introduces the `<group>` container. A new abstract base `com.helger.schematron.model.AbstractPSPatternLike` was extracted; **`PSPattern` and `PSGroup` are now siblings**, both extending it. Consequences:
+
+* **`PSSchema.getAllPatterns()` returns patterns only.** Groups live in a separate collection reached via the new `getAllGroups()` (with `getGroupCount()`, `getGroupOfID(...)`, `addGroup(...)`, `hasAnyGroup()`). Code that iterated `getAllPatterns()` to enumerate all rule-bearing containers will now **silently skip every `<group>`**.
+* **`instanceof PSPattern` no longer matches a group** (by design). If you mean "pattern or group", test `instanceof AbstractPSPatternLike`.
+* A schema can now be **valid with zero `<pattern>`s** if it has `<group>`s, so `getPatternCount() == 0` no longer implies an empty/invalid schema. `PSSchema.isValid()` fails only when both patterns and groups are empty.
+* Familiar methods (`getAllRules()`, `addRule()`, `isAbstract()`, `getAllLets()`, …) now live on `AbstractPSPatternLike` rather than being declared on `PSPattern`. Source compiles unchanged, but **pre-compiled bytecode that referenced `PSPattern.<method>` must be recompiled** (binary-incompatible).
+
+#### `ESchematronVersion.LATEST` repointed (behavioural)
+
+`ESchematronVersion` (in `ph-schematron-api`, package `com.helger.schematron`) gained `SCHEMATRON_2025`, and **`LATEST` now resolves to `SCHEMATRON_2025` instead of `SCHEMATRON_2020`.** Any code reading `ESchematronVersion.LATEST` now gets 2025 &mdash; pin an explicit value if you depended on 2020. New accessors: `getEditionYear()` (`"2025"`, …), static `getFromEditionYearOrNull(String)`, and `isOlderThan(ESchematronVersion)`.
+
+#### `PSVersionChecker` warnings on read and write (behavioural)
+
+A new `PSVersionChecker` runs automatically at the end of every `PSReader.readSchemaFromXML(...)` and at the start of every `PSWriter` write (`writeToFile`/`writeToStream`/`writeToWriter`/`getAsString`). It emits **warnings only** (never errors, never exceptions; return values unchanged) through the registered error handler when a schema uses a feature newer than its declared `schematronEdition` &mdash; or when no edition is declared at all. With the default `LoggingPSErrorHandler` these appear as logged `WARN` messages.
+
+* Impact: code that asserts "no error-handler callbacks / no warnings" during read or write may now trip. Supply your own `IPSErrorHandler` (`PSReader`) / `PSWriter.setErrorHandler(...)` to redirect or suppress.
+* Typical pre-2025 schemas that don't use new features stay silent. Note `queryBinding` is the one check that only warns when an *explicit* older edition is declared, so a common `queryBinding="xslt2"` schema with no `schematronEdition` produces no warning.
+
+#### Validation actually relaxed (not tightened)
+
+The `PSPattern`/`PSGroup` validity checks were realigned to the 2025 (v4) RNC three-branch shape. Net effect: two combinations that were **hard errors in v9 are now allowed** &mdash; an abstract pattern with `is-a`, and an abstract pattern with `<param>` (the latter flagged as a `PSVersionChecker` warning on pre-2025 schemas, not a hard error). Nothing that previously validated now fails, and the same rules now apply to `<group>`.
+
+#### New model classes & attributes (additive)
+
+* New classes in `com.helger.schematron.model`: `PSGroup`, `PSLibrary` (a `<library>` root document; read via `PSReader.readLibrary()` / `readLibraryFromXML(...)`), `PSRules`, `PSProperties`, `PSProperty`, and the base `AbstractPSPatternLike`.
+* `PSSchema.getSchematronEdition()` / `setSchematronEdition(ESchematronVersion)` carry the 2025 `schematronEdition` attribute.
+* New attribute accessors (all additive): `PSLet.getAs()/setAs(...)`; `PSPhase.getFrom()/getWhen()`; `PSRule.getVisitEach()`, `getSeverity()`; `PSAssertReport.getSeverity()`, `getAllProperties()`; `role`/`documents` on both pattern and group.
+* **`flag` is now a whitespace-separated token list.** `IPSHasFlag` exposes `getAllFlags()` / `addFlag(...)`, and `setFlag(String)` splits on whitespace. The old `getFlag()` still returns a single value (the first token), so code that must see all tokens should switch to `getAllFlags()`.
+
+---
+
+### Telemetry (opt-in)
+
+Both `SchematronResourcePureXPath` and `SchematronResourcePureXslt` expose `setTelemetry(boolean)` and `setPerAssertionTelemetry(boolean)` (also configurable via the builder's `telemetry(...)` / `perAssertionResultTelemetry` / `perRuleExecutionTelemetry`). When enabled, the engines emit OpenTelemetry-shaped spans (`schematron.validate`, `schematron.parse`, `schematron.preprocess`, `schematron.generate`, `schematron.compile`, `schematron.execute`, optional `schematron.assertion`), counters and a `schematron.validate.duration` histogram. This is **zero runtime cost when no `ITelemetryTracerSPI` / `ITelemetryMeterSPI` is registered** &mdash; ph-telemetry degrades to a silent no-op. Nothing to do unless you want the instrumentation.
+
+---
+
+### Maven plugin & Ant task
+
+Public XML parameter **names are unchanged** (`schematronProcessingEngine`, `forceCacheResult`, `phaseName`, `languageCode`, …), and all pre-v10 engine string values still resolve (via `ESchematronEngine` aliases). The engine coverage changed:
+
+* **`validate` goal (`SchematronValidationMojo`)** now handles all six engines &mdash; `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`. In v9 the validation goal only handled `pure`, `schematron` and `xslt`; **SchXslt (v1 and v2) and `pure-xslt` are newly usable here.** `phaseName`, `languageCode` and `parameters` apply.
+* **`convert` goal (`Schematron2XSLTMojo`)** additionally accepts `pure-xslt` (because `PURE_XSLT` is XSLT-based). Supported convert engines: `iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt` (`pure-xpath` is still rejected, as it produces no XSLT).
+* **Ant task `Schematron`** now handles `pure-xslt` too, but **does not yet handle `schxslt2`** &mdash; passing `schxslt2` to the Ant task falls through to an error. Use the Maven plugin (or `SchematronResourceSchXslt2` directly) if you need SchXslt 2 from a build.
 
 ## v9.1 &rarr; v9.2
 
