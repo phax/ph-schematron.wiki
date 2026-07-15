@@ -28,7 +28,8 @@ Nothing about the *validation results* changes for a typical consumer that only 
 * **ph-commons** `12.2.6` &rarr; `12.3.2`.
 * **Saxon-HE** stays at `12.9`.
 * **Minimum Java stays at 17** (unchanged since v9.0.0).
-* **New transitive dependency `ph-telemetry`** (`com.helger.telemetry:ph-telemetry`, currently `1.0.1`) is pulled in by the pure engines. It is a no-op unless you register a telemetry SPI &mdash; see [Telemetry](#telemetry-opt-in). If you *already* declared `ph-telemetry` directly, note its coordinates moved from the old `com.helger.commons` groupId to the standalone `com.helger.telemetry` groupId; the Java package `com.helger.telemetry` is unchanged, so only your `<dependency>` `<groupId>` needs updating.
+* **New transitive dependency `ph-telemetry`** (`com.helger.telemetry:ph-telemetry`, currently `1.0.1`) is pulled in by the pure engines.
+  It is a no-op unless you register a telemetry SPI &mdash; see [Telemetry](#telemetry-opt-in).
 
 ### New reactor order
 
@@ -185,7 +186,8 @@ New per-class API (illustrated with `SchematronResourceSCH`; the same shape exis
 final SchematronResourceSCH aSCH = SchematronResourceSCH.builderFromFile ("rules.sch")
     .phase ("full")
     .languageCode ("en")
-    .buildUncached ();   // compiles immediately, throws on error
+    // compiles immediately, throws on error
+    .buildUncached ();
 ```
 
 The following are now `@Deprecated(since="10.0.0", forRemoval=false)` in favour of the builder (they keep working):
@@ -195,7 +197,10 @@ The following are now `@Deprecated(since="10.0.0", forRemoval=false)` in favour 
 
 #### Cache SPI (advanced)
 
-A generic compilation-cache abstraction was published in `ph-schematron-api`, package `com.helger.schematron.api.cache`: `ISchematronCompilationCacheKey` (marker), `ISchematronCompilation<ARTIFACT>` (a single compilation step: `getResource()`, `getCacheKey()`, `canCacheResult()`, `compile()`), and `AbstractSchematronCache<CFG, ARTIFACT>`. Each engine now exposes a value/compilation class via `resource.toConfig()` (`SchematronSCHConfig`, `SchematronPureXPathConfig`, `SchematronPureXsltConfig`, `SchematronSchXslt_XSLT2Config`, `SchematronSchXslt2Config`, `SchematronXSLTConfig`). Ordinary callers are unaffected; this only matters if you implement a custom engine cache or drive compilation manually. There is **no** new public "validator" interface to implement (an `ISchematronValidator` family was prototyped mid-cycle but removed before release).
+A generic compilation-cache abstraction was published in `ph-schematron-api`, package `com.helger.schematron.api.cache`: `ISchematronCompilationCacheKey` (marker), `ISchematronCompilation<ARTIFACT>` (a single compilation step: `getResource()`, `getCacheKey()`, `canCacheResult()`, `compile()`), and `AbstractSchematronCache<CFG, ARTIFACT>`.
+Each engine now exposes a value/compilation class via `resource.toConfig()` (`SchematronSCHConfig`, `SchematronPureXPathConfig`, `SchematronPureXsltConfig`, `SchematronSchXslt_XSLT2Config`, `SchematronSchXslt2Config`, `SchematronXSLTConfig`).
+Ordinary callers are unaffected; this only matters if you implement a custom engine cache or drive compilation manually.
+There is **no** new public "validator" interface to implement (an `ISchematronValidator` family was prototyped mid-cycle but removed before release).
 
 ---
 
@@ -207,7 +212,8 @@ This is the area most likely to break a consumer that inspects validation output
 
 The SVRL namespace is unchanged (`http://purl.oclc.org/dsdl/svrl`). Output differences:
 
-* **`<svrl:text>` is now emitted last** inside `failed-assert` / `successful-report` (after `diagnostic-reference` / `property-reference`), instead of first. Do not rely on `text` being the first child.
+* **`<svrl:text>` is now emitted last** inside `failed-assert` / `successful-report` (after `diagnostic-reference` / `property-reference`), instead of first.
+  Do not rely on `text` being the first child.
 * **Rich attributes (`see`, `icon`, `fpi`, `xml:lang`, `xml:space`) moved off the message element and into the `<svrl:text>` element** for `failed-assert`, `successful-report` and `diagnostic-reference`.
 * **`fired-rule` no longer carries rich attributes** &mdash; only `context`, `id`, `role` and properties remain.
 * **`diagnostic-reference` content is now wrapped in `<svrl:text>`** rather than being applied directly.
@@ -248,44 +254,60 @@ The package and target namespace are unchanged, but generated method names chang
 
 ### PS model changes
 
-Beyond the package move (above), the PS data model gained ISO/IEC 19757-3 **edition awareness** (2006 / 2016 / 2020 / 2025) and grew new element types. Most of this is additive, but three items are breaking or behavioural for code that walks or edits `PSSchema`.
+Beyond the package move (above), the PS data model gained ISO/IEC 19757-3 **edition awareness** (2006 / 2016 / 2020 / 2025) and grew new element types.
+Most of this is additive, but three items are breaking or behavioural for code that walks or edits `PSSchema`.
 
 #### `<group>` support &mdash; `getAllPatterns()` no longer sees everything (breaking, silent)
 
-2025 introduces the `<group>` container. A new abstract base `com.helger.schematron.model.AbstractPSPatternLike` was extracted; **`PSPattern` and `PSGroup` are now siblings**, both extending it. Consequences:
+2025 introduces the `<group>` container.
+A new abstract base `com.helger.schematron.model.AbstractPSPatternLike` was extracted; **`PSPattern` and `PSGroup` are now siblings**, both extending it.
+Consequences:
 
 * **`PSSchema.getAllPatterns()` returns patterns only.** Groups live in a separate collection reached via the new `getAllGroups()` (with `getGroupCount()`, `getGroupOfID(...)`, `addGroup(...)`, `hasAnyGroup()`). Code that iterated `getAllPatterns()` to enumerate all rule-bearing containers will now **silently skip every `<group>`**.
 * **`instanceof PSPattern` no longer matches a group** (by design). If you mean "pattern or group", test `instanceof AbstractPSPatternLike`.
-* A schema can now be **valid with zero `<pattern>`s** if it has `<group>`s, so `getPatternCount() == 0` no longer implies an empty/invalid schema. `PSSchema.isValid()` fails only when both patterns and groups are empty.
-* Familiar methods (`getAllRules()`, `addRule()`, `isAbstract()`, `getAllLets()`, …) now live on `AbstractPSPatternLike` rather than being declared on `PSPattern`. Source compiles unchanged, but **pre-compiled bytecode that referenced `PSPattern.<method>` must be recompiled** (binary-incompatible).
+* A schema can now be **valid with zero `<pattern>`s** if it has `<group>`s, so `getPatternCount() == 0` no longer implies an empty/invalid schema.
+  `PSSchema.isValid()` fails only when both patterns and groups are empty.
+* Familiar methods (`getAllRules()`, `addRule()`, `isAbstract()`, `getAllLets()`, …) now live on `AbstractPSPatternLike` rather than being declared on `PSPattern`.
+  Source compiles unchanged, but **pre-compiled bytecode that referenced `PSPattern.<method>` must be recompiled** (binary-incompatible).
 
 #### `ESchematronVersion.LATEST` repointed (behavioural)
 
-`ESchematronVersion` (in `ph-schematron-api`, package `com.helger.schematron`) gained `SCHEMATRON_2025`, and **`LATEST` now resolves to `SCHEMATRON_2025` instead of `SCHEMATRON_2020`.** Any code reading `ESchematronVersion.LATEST` now gets 2025 &mdash; pin an explicit value if you depended on 2020. New accessors: `getEditionYear()` (`"2025"`, …), static `getFromEditionYearOrNull(String)`, and `isOlderThan(ESchematronVersion)`.
+`ESchematronVersion` (in `ph-schematron-api`, package `com.helger.schematron`) gained `SCHEMATRON_2025`, and **`LATEST` now resolves to `SCHEMATRON_2025` instead of `SCHEMATRON_2020`.
+** Any code reading `ESchematronVersion.LATEST` now gets 2025 &mdash; pin an explicit value if you depended on 2020.
+New accessors: `getEditionYear()` (`"2025"`, …), static `getFromEditionYearOrNull(String)`, and `isOlderThan(ESchematronVersion)`.
 
 #### `PSVersionChecker` warnings on read and write (behavioural)
 
-A new `PSVersionChecker` runs automatically at the end of every `PSReader.readSchemaFromXML(...)` and at the start of every `PSWriter` write (`writeToFile`/`writeToStream`/`writeToWriter`/`getAsString`). It emits **warnings only** (never errors, never exceptions; return values unchanged) through the registered error handler when a schema uses a feature newer than its declared `schematronEdition` &mdash; or when no edition is declared at all. With the default `LoggingPSErrorHandler` these appear as logged `WARN` messages.
+A new `PSVersionChecker` runs automatically at the end of every `PSReader.readSchemaFromXML(...)` and at the start of every `PSWriter` write (`writeToFile`/`writeToStream`/`writeToWriter`/`getAsString`).
+It emits **warnings only** (never errors, never exceptions; return values unchanged) through the registered error handler when a schema uses a feature newer than its declared `schematronEdition` &mdash; or when no edition is declared at all.
+With the default `LoggingPSErrorHandler` these appear as logged `WARN` messages.
 
-* Impact: code that asserts "no error-handler callbacks / no warnings" during read or write may now trip. Supply your own `IPSErrorHandler` (`PSReader`) / `PSWriter.setErrorHandler(...)` to redirect or suppress.
-* Typical pre-2025 schemas that don't use new features stay silent. Note `queryBinding` is the one check that only warns when an *explicit* older edition is declared, so a common `queryBinding="xslt2"` schema with no `schematronEdition` produces no warning.
+* Impact: code that asserts "no error-handler callbacks / no warnings" during read or write may now trip.
+  Supply your own `IPSErrorHandler` (`PSReader`) / `PSWriter.setErrorHandler(...)` to redirect or suppress.
+* Typical pre-2025 schemas that don't use new features stay silent.
+  Note `queryBinding` is the one check that only warns when an *explicit* older edition is declared, so a common `queryBinding="xslt2"` schema with no `schematronEdition` produces no warning.
 
 #### Validation actually relaxed (not tightened)
 
-The `PSPattern`/`PSGroup` validity checks were realigned to the 2025 (v4) RNC three-branch shape. Net effect: two combinations that were **hard errors in v9 are now allowed** &mdash; an abstract pattern with `is-a`, and an abstract pattern with `<param>` (the latter flagged as a `PSVersionChecker` warning on pre-2025 schemas, not a hard error). Nothing that previously validated now fails, and the same rules now apply to `<group>`.
+The `PSPattern`/`PSGroup` validity checks were realigned to the 2025 (v4) RNC three-branch shape.
+Net effect: two combinations that were **hard errors in v9 are now allowed** &mdash; an abstract pattern with `is-a`, and an abstract pattern with `<param>` (the latter flagged as a `PSVersionChecker` warning on pre-2025 schemas, not a hard error).
+Nothing that previously validated now fails, and the same rules now apply to `<group>`.
 
 #### New model classes & attributes (additive)
 
 * New classes in `com.helger.schematron.model`: `PSGroup`, `PSLibrary` (a `<library>` root document; read via `PSReader.readLibrary()` / `readLibraryFromXML(...)`), `PSRules`, `PSProperties`, `PSProperty`, and the base `AbstractPSPatternLike`.
 * `PSSchema.getSchematronEdition()` / `setSchematronEdition(ESchematronVersion)` carry the 2025 `schematronEdition` attribute.
 * New attribute accessors (all additive): `PSLet.getAs()/setAs(...)`; `PSPhase.getFrom()/getWhen()`; `PSRule.getVisitEach()`, `getSeverity()`; `PSAssertReport.getSeverity()`, `getAllProperties()`; `role`/`documents` on both pattern and group.
-* **`flag` is now a whitespace-separated token list.** `IPSHasFlag` exposes `getAllFlags()` / `addFlag(...)`, and `setFlag(String)` splits on whitespace. The old `getFlag()` still returns a single value (the first token), so code that must see all tokens should switch to `getAllFlags()`.
+* **`flag` is now a whitespace-separated token list.** `IPSHasFlag` exposes `getAllFlags()` / `addFlag(...)`, and `setFlag(String)` splits on whitespace.
+The old `getFlag()` still returns a single value (the first token), so code that must see all tokens should switch to `getAllFlags()`.
 
 ---
 
 ### Telemetry (opt-in)
 
-Both `SchematronResourcePureXPath` and `SchematronResourcePureXslt` expose `setTelemetry(boolean)` and `setPerAssertionTelemetry(boolean)` (also configurable via the builder's `telemetry(...)` / `perAssertionResultTelemetry` / `perRuleExecutionTelemetry`). When enabled, the engines emit OpenTelemetry-shaped spans (`schematron.validate`, `schematron.parse`, `schematron.preprocess`, `schematron.generate`, `schematron.compile`, `schematron.execute`, optional `schematron.assertion`), counters and a `schematron.validate.duration` histogram. This is **zero runtime cost when no `ITelemetryTracerSPI` / `ITelemetryMeterSPI` is registered** &mdash; ph-telemetry degrades to a silent no-op. Nothing to do unless you want the instrumentation.
+Both `SchematronResourcePureXPath` and `SchematronResourcePureXslt` expose `setTelemetry(boolean)` and `setPerAssertionTelemetry(boolean)` (also configurable via the builder's `telemetry(...)` / `perAssertionResultTelemetry` / `perRuleExecutionTelemetry`).
+When enabled, the engines emit OpenTelemetry-shaped spans (`schematron.validate`, `schematron.parse`, `schematron.preprocess`, `schematron.generate`, `schematron.compile`, `schematron.execute`, optional `schematron.assertion`), counters and a `schematron.validate.duration` histogram. This is **zero runtime cost when no `ITelemetryTracerSPI` / `ITelemetryMeterSPI` is registered** &mdash; ph-telemetry degrades to a silent no-op.
+Nothing to do unless you want the instrumentation.
 
 ---
 
@@ -293,9 +315,12 @@ Both `SchematronResourcePureXPath` and `SchematronResourcePureXslt` expose `setT
 
 Public XML parameter **names are unchanged** (`schematronProcessingEngine`, `forceCacheResult`, `phaseName`, `languageCode`, …), and all pre-v10 engine string values still resolve (via `ESchematronEngine` aliases). The engine coverage changed:
 
-* **`validate` goal (`SchematronValidationMojo`)** now handles all six engines &mdash; `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`. In v9 the validation goal only handled `pure`, `schematron` and `xslt`; **SchXslt (v1 and v2) and `pure-xslt` are newly usable here.** `phaseName`, `languageCode` and `parameters` apply.
-* **`convert` goal (`Schematron2XSLTMojo`)** additionally accepts `pure-xslt` (because `PURE_XSLT` is XSLT-based). Supported convert engines: `iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt` (`pure-xpath` is still rejected, as it produces no XSLT).
-* **Ant task `Schematron`** now handles both `pure-xslt` and `schxslt2` too. All six engine values (`pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`) are supported, matching the `validate` goal.
+* **`validate` goal (`SchematronValidationMojo`)** now handles all six engines &mdash; `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`.
+  In v9 the validation goal only handled `pure`, `schematron` and `xslt`; **SchXslt (v1 and v2) and `pure-xslt` are newly usable here.** `phaseName`, `languageCode` and `parameters` apply.
+* **`convert` goal (`Schematron2XSLTMojo`)** additionally accepts `pure-xslt` (because `PURE_XSLT` is XSLT-based).
+  Supported convert engines: `iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt` (`pure-xpath` is still rejected, as it produces no XSLT).
+* **Ant task `Schematron`** now handles both `pure-xslt` and `schxslt2` too.
+  All six engine values (`pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`) are supported, matching the `validate` goal.
 
 ## v9.1 &rarr; v9.2
 
@@ -303,7 +328,8 @@ v9.2 only affects `ph-schematron-pure`. All other modules (`ph-schematron-api`, 
 
 ### What changes
 
-`ph-schematron-pure` was migrated from the JAXP XPath API (`javax.xml.xpath.*`, internally limited to XPath 1.0) to the Saxon s9api (`net.sf.saxon.s9api.*`). Schematron expressions are now compiled and evaluated as **XPath 3.1** by default.
+`ph-schematron-pure` was migrated from the JAXP XPath API (`javax.xml.xpath.*`, internally limited to XPath 1.0) to the Saxon s9api (`net.sf.saxon.s9api.*`).
+Schematron expressions are now compiled and evaluated as **XPath 3.1** by default.
 
 The user-facing entry points keep their DOM signatures:
 
