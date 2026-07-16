@@ -120,7 +120,7 @@ The two pure-Java engines are now consistently named `pure-xpath` (the XPath-onl
 
 #### New engine: `ph-schematron-pure-xslt`
 
-A brand-new pure-Java engine that generates an XSLT 3.0 stylesheet from the parsed `PSSchema` (no external ISO Schematron stylesheet chain) and runs it through Saxon `s9api`. Entry point `com.helger.schematron.purexslt.SchematronResourcePureXslt` accepts a `URIResolver`, `ErrorListener` and a configurable XSLT version, and supports `<xsl:*>` pass-through (`xsl:function`, `xsl:key`, `xsl:include`, …) from foreign children of `<sch:schema>` as well as `<xsl:choose>`-bodied `<sch:let>`.
+A brand-new pure-Java engine that generates an XSLT stylesheet from the parsed `PSSchema` (no external ISO Schematron stylesheet chain) and runs it through Saxon `s9api`. Entry point `com.helger.schematron.purexslt.SchematronResourcePureXslt` accepts a `URIResolver`, `ErrorListener` and a configurable XSLT version (`EPureXsltVersion` &mdash; XSLT 1.0 / 2.0 / 3.0, default 3.0; the generated stylesheet's SVRL `@location` computation adapts to stay conformant to the selected version), and supports `<xsl:*>` pass-through (`xsl:function`, `xsl:key`, `xsl:include`, …) from foreign children of `<sch:schema>` as well as `<xsl:choose>`-bodied `<sch:let>`.
 
 It also ships `com.helger.schematron.purexslt.xslt.SchematronToXsltConverter` &mdash; a stand-alone SCH &rarr; XSLT tool that emits to a W3C DOM `Document` / `String` / `OutputStream` / `Writer` / `File`. To avoid clashing with the ISO-XSLT engine's similarly named types, this engine's classes use the `PureXslt*` prefix (`PureXsltStylesheetGenerator`, `PureXsltQueryBindingTransform`, `PureXsltTelemetry`, `EPureXsltVersion`).
 
