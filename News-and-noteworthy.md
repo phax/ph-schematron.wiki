@@ -1,6 +1,6 @@
 # Releases
 
-v10.0.0 - 2026-10-16
+v10.0.0 - 2026-07-16
 * **New submodule `ph-schematron-isosch`** — the SCH → XSLT preprocessing half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain) was extracted into its own artifact. 
   `ph-schematron-xslt` keeps only the "apply a pre-built XSLT to an XML instance" side.
   See the [Migrations](https://github.com/phax/ph-schematron/wiki/Migrations) page for the moved classes, package locations and the Maven dependency to add.
