@@ -17,6 +17,7 @@ Nothing about the *validation results* changes for a typical consumer that only 
 | **Entry point** | `SchematronResourcePure` &rarr; `SchematronResourcePureXPath` | Optional | Old name works (deprecated); adopt when convenient |
 | **New engine** | `SchematronResourcePureXslt` (pure-Java XSLT 3.0) | Additive | Opt-in |
 | **Builders** | New fluent `builder()` / `buildCached()` / `buildUncached()` API | Additive | Old `from*(...)` factories + some setters deprecated |
+| **Customizers / caches** | `TransformerCustomizerSCH` & siblings, `EStep*` enums and the static `SchematronResource*Cache` classes **deleted** | **Yes** | See [Removed customizer and static cache classes](#removed-customizer-and-static-cache-classes) below |
 | **SVRL model** | JAXB iterator renamed; `getFlag()` &rarr; `List`; typed content getters; elements removed | **Yes** | See [SVRL](#svrl-changes) below |
 | **PS model** | `getAllPatterns()` no longer returns `<group>`s; `PSPattern`/`PSGroup` are siblings | **Yes** | See [PS model](#ps-model-changes) below |
 | **`ESchematronVersion.LATEST`** | Now resolves to `SCHEMATRON_2025` (was 2020) | Behavioural | Pin an explicit version if you relied on 2020 |
@@ -56,20 +57,24 @@ ph-schematron-it          (new, build-internal integration tests — not a consu
 
 #### New module: `ph-schematron-isosch`
 
-The "SCH &rarr; XSLT preprocessing" half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain `iso_dsdl_include.xsl` &rarr; `iso_abstract_expand.xsl` &rarr; `iso_svrl_for_xslt2.xsl`) was extracted into a new module `ph-schematron-isosch`. `ph-schematron-xslt` keeps only the "apply a pre-built XSLT to an XML instance" side.
+The "SCH &rarr; XSLT preprocessing" half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain `iso_dsdl_include.xsl` &rarr; `iso_abstract_expand.xsl` &rarr; `iso_svrl_for_xslt2.xsl`) was extracted into a new module `ph-schematron-isosch`.
+`ph-schematron-xslt` keeps only the "apply a pre-built XSLT to an XML instance" side.
 
 | What | v9.2 location | v10 location |
 |------|---------------|--------------|
 | `com.helger.schematron.sch.SchematronResourceSCH` | `ph-schematron-xslt` | `ph-schematron-isosch` |
 | `com.helger.schematron.sch.SchematronProviderXSLTFromSCH` | `ph-schematron-xslt` | `ph-schematron-isosch` |
-| `com.helger.schematron.sch.SchematronResourceSCHCache` | `ph-schematron-xslt` | `ph-schematron-isosch` |
-| `com.helger.schematron.sch.TransformerCustomizerSCH` | `ph-schematron-xslt` | `ph-schematron-isosch` |
-| `com.helger.schematron.sch.EStepSCH` | `ph-schematron-xslt` | `ph-schematron-isosch` |
+| `com.helger.schematron.sch.SchematronResourceSCHCache` | `ph-schematron-xslt` | **deleted** &mdash; use `com.helger.schematron.sch.SchematronSCHCache` (`ph-schematron-isosch`) |
+| `com.helger.schematron.sch.TransformerCustomizerSCH` | `ph-schematron-xslt` | **deleted** &mdash; use `com.helger.schematron.sch.SchematronSCHConfig` (`ph-schematron-isosch`) |
+| `com.helger.schematron.sch.EStepSCH` | `ph-schematron-xslt` | **deleted** &mdash; engine-internal, no public replacement |
 | `external/schematron/20100710-xslt2/*.xsl` | `ph-schematron-xslt` | `ph-schematron-isosch` |
 | `com.helger.schematron.xslt.SchematronResourceXSLT` | `ph-schematron-xslt` | `ph-schematron-xslt` (unchanged) |
 | `com.helger.schematron.xslt.SchematronProviderXSLTPrebuild` | `ph-schematron-xslt` | `ph-schematron-xslt` (unchanged) |
+| `com.helger.schematron.xslt.SchematronResourceXSLTCache` | `ph-schematron-xslt` | **deleted** &mdash; use `com.helger.schematron.xslt.SchematronXSLTCache` (`ph-schematron-xslt`) |
 
-Package names are **not** changed &mdash; only the Maven artifact moves. If your code uses `SchematronResourceSCH`, add the new dependency:
+For everything that survived, the package names are **not** changed &mdash; only the Maven artifact moves.
+The four `deleted` rows are the exception; see [Removed customizer and static cache classes](#removed-customizer-and-static-cache-classes) for the replacement code.
+If your code uses `SchematronResourceSCH`, add the new dependency:
 
 ```xml
 <dependency>
@@ -201,6 +206,149 @@ A generic compilation-cache abstraction was published in `ph-schematron-api`, pa
 Each engine now exposes a value/compilation class via `resource.toConfig()` (`SchematronSCHConfig`, `SchematronPureXPathConfig`, `SchematronPureXsltConfig`, `SchematronSchXslt_XSLT2Config`, `SchematronSchXslt2Config`, `SchematronXSLTConfig`).
 Ordinary callers are unaffected; this only matters if you implement a custom engine cache or drive compilation manually.
 There is **no** new public "validator" interface to implement (an `ISchematronValidator` family was prototyped mid-cycle but removed before release).
+The v9 classes that this SPI replaces were **deleted**, not deprecated &mdash; see the next section.
+
+---
+
+### Removed customizer and static cache classes
+
+The `TransformerCustomizer*` mutable value holders, the `EStep*` enums and the static `SchematronResource*Cache` utility classes **no longer exist in v10.0.0**. They are not deprecated aliases &mdash; the classes are gone, so code referencing them fails to compile.
+
+Their responsibilities were split into the two new per-engine types:
+
+* **`Schematron*Config`** &mdash; the immutable "what to compile and how" value object (phase, language code, error listener, URI resolver, XSLT parameters, cache-forcing, telemetry, transformer-factory customizer). This replaces `TransformerCustomizer*`.
+* **`Schematron*Cache`** &mdash; the instance-based artifact cache. This replaces the static `SchematronResource*Cache`.
+
+| v9.2 class (gone in v10) | v10 replacement |
+|---|---|
+| `com.helger.schematron.sch.TransformerCustomizerSCH` | `com.helger.schematron.sch.SchematronSCHConfig` |
+| `com.helger.schematron.sch.SchematronResourceSCHCache` | `com.helger.schematron.sch.SchematronSCHCache` |
+| `com.helger.schematron.sch.EStepSCH` | &mdash; engine-internal now, no public replacement |
+| `com.helger.schematron.schxslt.xslt2.TransformerCustomizerSchXslt_XSLT2` | `com.helger.schematron.schxslt.xslt2.SchematronSchXslt_XSLT2Config` |
+| `com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2Cache` | `com.helger.schematron.schxslt.xslt2.SchematronSchXslt_XSLT2Cache` |
+| `com.helger.schematron.schxslt.xslt2.EStepSchXslt_XSLT2` | &mdash; engine-internal now, no public replacement |
+| `com.helger.schematron.schxslt2.xslt.TransformerCustomizerSchXslt2` | `com.helger.schematron.schxslt2.xslt.SchematronSchXslt2Config` |
+| `com.helger.schematron.schxslt2.xslt.SchematronResourceSchXslt2Cache` | `com.helger.schematron.schxslt2.xslt.SchematronSchXslt2Cache` |
+| `com.helger.schematron.xslt.SchematronResourceXSLTCache` | `com.helger.schematron.xslt.SchematronXSLTCache` (+ `SchematronXSLTConfig`) |
+
+#### Replacing `TransformerCustomizerSCH`
+
+Every setter has a 1:1 counterpart on `SchematronSCHConfig.Builder` &mdash; and the identical method names also exist on `SchematronResourceSCH.Builder`, so most code never has to name the config class at all.
+
+| `TransformerCustomizerSCH` (v9.2) | `SchematronSCHConfig.Builder` / `SchematronResourceSCH.Builder` (v10) |
+|---|---|
+| `new TransformerCustomizerSCH ()` | `SchematronSCHConfig.builder (aRes)` &mdash; or `SchematronResourceSCH.builder (aRes)` |
+| `setErrorListener (ErrorListener)` | `errorListener (ErrorListener)` |
+| `setURIResolver (URIResolver)` | `uriResolver (URIResolver)` |
+| `setParameters (Map <String, ?>)` | `parameters (Map <String, ?>)` &mdash; or `parameter (String, Object)` one at a time |
+| `setPhase (String)` | `phase (String)` |
+| `setLanguageCode (String)` | `languageCode (String)` |
+| `setForceCacheResult (boolean)` | `forceCacheResult (boolean)` |
+| overriding `customize (TransformerFactory)` | `transformerFactoryCustomizer (Consumer <TransformerFactory>)` |
+| overriding `customize (EStepSCH, Transformer)` | &mdash; no replacement; the engine applies the config itself |
+
+The read side (`getPhase()`, `getLanguageCode()`, `getErrorListener()`, `getURIResolver()`, `getParameters()`, `hasParameters()`, `isForceCacheResult()`, `canCacheResult()`) exists under the same names on the immutable `SchematronSCHConfig`.
+
+**Case 1 &mdash; you only configured the resource.** Nothing to migrate beyond the method names:
+
+```java
+// v9.2
+final SchematronResourceSCH aSCH = SchematronResourceSCH.fromFile ("rules.sch");
+aSCH.setPhase ("full");
+aSCH.setLanguageCode ("en");
+aSCH.setForceCacheResult (true);
+
+// v10
+final SchematronResourceSCH aSCH = SchematronResourceSCH.builderFromFile ("rules.sch")
+    .phase ("full")
+    .languageCode ("en")
+    .forceCacheResult (true)
+    .build ();
+```
+
+**Case 2 &mdash; you subclassed to register Saxon extension functions.** In v9 this meant overriding the `@OverrideOnDemand` hook `SchematronResourceSCH.createTransformerCustomizer()`, returning a `TransformerCustomizerSCH` subclass that overrode `customize (TransformerFactory)` &mdash; and then manually re-applying all default values. Both the hook and the helper `applyDefaultValuesOnTransformerCustomizer(...)` are gone. This is now a first-class, subclass-free builder option:
+
+```java
+// v9.2 — see the old ph-schematron issue #129 example
+final SchematronResourceSCH aSCH = new SchematronResourceSCH (new FileSystemResource (aSchematron))
+{
+  @Override
+  @NonNull
+  @OverrideOnDemand
+  protected TransformerCustomizerSCH createTransformerCustomizer ()
+  {
+    final TransformerCustomizerSCH aCustomizer = new TransformerCustomizerSCH ()
+    {
+      @Override
+      public void customize (@NonNull final TransformerFactory aTransformerFactory)
+      {
+        super.customize (aTransformerFactory);
+        if (aTransformerFactory instanceof TransformerFactoryImpl)
+        {
+          final TransformerFactoryImpl aSaxonTF = (TransformerFactoryImpl) aTransformerFactory;
+          final Configuration aSaxonConfig = aSaxonTF.getConfiguration ();
+          final Processor aProcessor = (Processor) aSaxonConfig.getProcessor ();
+          aProcessor.registerExtensionFunction (new EF_Test ());
+        }
+      }
+    };
+    return aCustomizer.setErrorListener (getErrorListener ())
+                      .setURIResolver (getURIResolver ())
+                      .setParameters (parameters ())
+                      .setPhase (getPhase ())
+                      .setLanguageCode (getLanguageCode ())
+                      .setForceCacheResult (isForceCacheResult ());
+  }
+};
+```
+
+```java
+// v10 — no subclass, no re-applying of defaults
+final SchematronResourceSCH aSCH = SchematronResourceSCH.builder (new FileSystemResource (aSchematron))
+    .transformerFactoryCustomizer (aTransformerFactory -> {
+        if (aTransformerFactory instanceof final TransformerFactoryImpl aSaxonTF)
+        {
+          final Configuration aSaxonConfig = aSaxonTF.getConfiguration ();
+          final Processor aProcessor = (Processor) aSaxonConfig.getProcessor ();
+          aProcessor.registerExtensionFunction (new EF_Test ());
+        }
+    })
+    .build ();
+```
+
+Notes on `transformerFactoryCustomizer (...)`:
+
+* It receives the `TransformerFactory` of the **final** compile step (the one that compiles the validation stylesheet), after the error listener and URI resolver were applied and immediately before compilation &mdash; the same point at which `customize (TransformerFactory)` used to be called.
+* Because the cache key cannot capture the identity of an arbitrary lambda, setting a customizer makes `canCacheResult()` return `false`, i.e. it **disables caching** &mdash; unless you also set `forceCacheResult (true)`.
+* The same option exists on `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2` and on all four `Schematron*Config.Builder` classes.
+
+**Case 3 &mdash; you called the static cache directly.**
+
+| v9.2 | v10 |
+|---|---|
+| `SchematronResourceSCHCache.getSchematronXSLTProvider (aRes, aTC)` | `SchematronSCHCache.shared ().getOrCompile (aConfig)` |
+| `SchematronResourceSCHCache.createSchematronXSLTProvider (aRes, aTC)` | `aConfig.compile ()` |
+| `SchematronResourceSCHCache.clearCache ()` | `SchematronSCHCache.shared ().clear ()` |
+
+```java
+// v10
+final SchematronSCHConfig aConfig = SchematronSCHConfig.fromFile ("rules.sch")
+    .phase ("full")
+    .build ();
+
+// Cached; automatically falls back to a plain compile when aConfig.canCacheResult () is false
+final ISchematronXSLTBasedProvider aProvider = SchematronSCHCache.shared ().getOrCompile (aConfig);
+```
+
+Besides `shared ()`, `SchematronSCHCache` can be instantiated per use case &mdash; optionally with a name and a maximum size (`new SchematronSCHCache ("my-cache", 100)`) &mdash; and handed to a resource via `SchematronResourceSCH.builder (...).cache (aMyCache)`. It also offers `isCached(cfg)`, `invalidate(cfg)`, `size()` and `clear()`. The static v9 cache offered none of this.
+
+The `SchematronProviderXSLTFromSCH` constructor is no longer public either &mdash; it now takes a `SchematronSCHConfig` and is `protected`. Go through `SchematronSCHConfig.compile ()` (uncached) or `SchematronSCHCache.getOrCompile (...)` (cached) instead.
+
+#### The other engines
+
+The same mechanical rename applies to SchXslt 1.x, SchXslt 2.x and the pre-built XSLT engine.
+The builder method names (`errorListener`, `uriResolver`, `parameter` / `parameters`, `phase`, `languageCode`, `forceCacheResult`, `telemetry`, `transformerFactoryCustomizer`) are identical across `SchematronSCHConfig`, `SchematronSchXslt_XSLT2Config` and `SchematronSchXslt2Config`.
+`SchematronXSLTConfig` (pre-built XSLT) has no `phase` / `languageCode` / `forceCacheResult`, because there is no SCH preprocessing step to parameterize.
 
 ---
 
