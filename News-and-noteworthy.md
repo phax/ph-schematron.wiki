@@ -1,5 +1,9 @@
 # Releases
 
+v10.0.1 - work in progress
+* **XInclude processing is now disabled by default** in all XSLT-based engines (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`). It was unconditionally enabled since [#86](https://github.com/phax/ph-schematron/issues/86) and allowed a Schematron file to pull in arbitrary local and remote resources.
+  The new switch `SchematronTransformerFactory.setAllowXInclude (boolean)` (default `false`, see `SchematronTransformerFactory.DEFAULT_ALLOW_XINCLUDE`) re-enables it. Because the created `TransformerFactory` objects and the XSLT templates derived from them are cached internally, the switch must be set **before** the first Schematron file is processed.
+
 v10.0.0 - 2026-07-16
 * **New submodule `ph-schematron-isosch`** — the SCH → XSLT preprocessing half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain) was extracted into its own artifact. 
   `ph-schematron-xslt` keeps only the "apply a pre-built XSLT to an XML instance" side.
