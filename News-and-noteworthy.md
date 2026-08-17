@@ -1,8 +1,20 @@
 # Releases
 
-v10.0.1 - work in progress
-* **XInclude processing is now disabled by default** in all XSLT-based engines (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`). It was unconditionally enabled since [#86](https://github.com/phax/ph-schematron/issues/86) and allowed a Schematron file to pull in arbitrary local and remote resources.
-  The new switch `SchematronTransformerFactory.setAllowXInclude (boolean)` (default `false`, see `SchematronTransformerFactory.DEFAULT_ALLOW_XINCLUDE`) re-enables it. Because the created `TransformerFactory` objects and the XSLT templates derived from them are cached internally, the switch must be set **before** the first Schematron file is processed.
+v10.0.1 - 2026-08-17
+* **XInclude processing is now disabled by default** in all XSLT-based engines (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`).
+  It was unconditionally enabled since [#86](https://github.com/phax/ph-schematron/issues/86) and allowed a Schematron file to pull in arbitrary local and remote resources.
+  The new switch `SchematronTransformerFactory.setAllowXInclude (boolean)` (default `false`, see `SchematronTransformerFactory.DEFAULT_ALLOW_XINCLUDE`) re-enables it.
+  Because the created `TransformerFactory` objects and the XSLT templates derived from them are cached internally, the switch must be set **before** the first Schematron file is processed.
+* **Updated to SchXslt2 1.11.2** (from 1.11.1) - affects `ph-schematron-schxslt2` only.
+  The upstream release (2026-07-20) fixes the placement of some attributes in the SVRL report and adds a RELAX NG grammar for the generated SVRL:
+  * `xml:*` attributes are no longer copied wholesale into the report.
+    `svrl:text` now only receives `@xml:lang` and `@xml:space` (in addition to `@see`, `@icon` and `@fpi`), and `svrl:dir`, `svrl:emph` and `svrl:span` no longer copy any `xml:*` attribute at all.
+    Code that evaluated e.g. `xml:base` or `xml:id` on these SVRL elements no longer finds them.
+  * The `schxslt2` JAR now also contains the RELAX NG compact grammars `content/svrl.rnc` and `content/svrl-schxslt.rnc`.
+    According to their headers they aim to be equivalent to the official SVRL grammar published in the 2025 edition of ISO Schematron, section D3.
+* **Remote resource resolution in XSLT processing is denied by default.** This is not a change of this release but a consequence of the ph-commons version in use (since ph-commons 12.3.2, so it is effective since ph-schematron v10.0.0) that was so far undocumented:
+  the shared Saxon `TransformerFactory` of `SchematronTransformerFactory.getDefault ()` uses ph-commons' `DefaultTransformURIResolver`, which resolves no remote URL scheme at all, to prevent Server Side Request Forgery (SSRF) via XSLT `document()`, `xsl:import` or `xsl:include`. Class path and `file` based resolution is unaffected, so setups where all XSLT documents reside locally keep working unchanged.
+  A blocked resolution is logged as a warning and returns `null`, so Saxon applies its own (restricted) default resolution. To allow specific remote schemes again, pass an own resolver to `SchematronTransformerFactory.createTransformerFactory (ErrorListener, URIResolver)`, e.g. `new DefaultTransformURIResolver ().setAllowedRemoteSchemes ("http", "https")`.
 
 v10.0.0 - 2026-07-16
 * **New submodule `ph-schematron-isosch`** — the SCH → XSLT preprocessing half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain) was extracted into its own artifact. 
