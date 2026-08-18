@@ -1,5 +1,11 @@
 # Releases
 
+v10.0.2 - work in progress
+* (pure) **Foreign (non-Schematron) elements are now reported as warnings** - fixes [#186](https://github.com/phax/ph-schematron/issues/186).
+  The pure XPath engine (`SchematronResourcePureXPath`) can only evaluate Schematron elements and XPath expressions, so elements from other namespaces - typically XSLT ones like `<xsl:function>` or `<xsl:variable>` - were silently ignored so far.
+  Now one warning per foreign element is sent to the configured `IPSErrorHandler` when the schema is bound, naming the element and its namespace URI. Use `SchematronResourcePureXslt` or one of the XSLT based engines if the XSLT elements need to be evaluated.
+  The new helper `PSForeignElementVisitor.forEachForeignElement (PSSchema, BiConsumer)` in `ph-schematron-model` performs the underlying model walk and is engine independent.
+
 v10.0.1 - 2026-08-17
 * **XInclude processing is now disabled by default** in all XSLT-based engines (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`).
   It was unconditionally enabled since [#86](https://github.com/phax/ph-schematron/issues/86) and allowed a Schematron file to pull in arbitrary local and remote resources.
