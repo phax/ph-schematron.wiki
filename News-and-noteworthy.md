@@ -1,6 +1,6 @@
 # Releases
 
-v10.0.2 - work in progress
+v10.0.2 - 2026-09-07
 * (pure) **Foreign (non-Schematron) elements are now reported as warnings** - fixes [#186](https://github.com/phax/ph-schematron/issues/186).
   The pure XPath engine (`SchematronResourcePureXPath`) can only evaluate Schematron elements and XPath expressions, so elements from other namespaces - typically XSLT ones like `<xsl:function>` or `<xsl:variable>` - were silently ignored so far.
   Now one warning per foreign element is sent to the configured `IPSErrorHandler` when the schema is bound, naming the element and its namespace URI. Use `SchematronResourcePureXslt` or one of the XSLT based engines if the XSLT elements need to be evaluated.
