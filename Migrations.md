@@ -1,6 +1,58 @@
 This page lists known traps and pit falls when migrating from one version to another.
 It is highly recommended to only perform a step of one major version, and not skip a major version.
 
+## v10.0 &rarr; v10.1
+
+v10.1 is a **security hardening** release. There are no renames and no moved classes - everything that breaks does so because a resource that used to be fetched is now refused. If all your Schematron files, their includes and the documents they reference live on the class path or in the file system, nothing changes for you.
+
+### At a glance
+
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **Remote `document()` / `doc()` / `unparsed-text()`** | Denied in **all** engines (the pure engines had no restriction at all before) | **Yes, if used** | Allow the scheme explicitly, see below |
+| **`xsl:import` / `xsl:include` from a remote URL** | Denied (previously fetched by Saxon despite the log warning) | **Yes, if used** | Copy the module locally, or allow the scheme |
+| **`xsl:result-document`** | Rejected at compile time (`XTSE0010`) in a custom Schematron / XSLT | **Yes, if used** | See below |
+| **`system-property('x')`** (no namespace) | Returns `""` instead of the JVM system property | Behavioural | Pass the value as a Schematron parameter instead |
+| **`environment-variable()`** | Returns the empty sequence | Behavioural | Pass the value as a Schematron parameter instead |
+| **Custom `URIResolver`** | No longer consulted for a remote href | **Yes, if used** | Allow the scheme on the resolver you pass in |
+| **`XPathConfigBuilder.DEFAULT_PROCESSOR`** | Now a secured `Processor`, shared with the pure XSLT engine | Behavioural | Pass your own `Processor` to opt out |
+| **`SchematronPureXsltCache`** | Cache key no longer contains the `Processor`; a non-default `Processor` bypasses the cache | Behavioural | Nothing - the cache now actually hits. Set `forceCacheResult (true)` to cache with your own `Processor` |
+| **Extension functions** | Registered ones still work (Saxon trusts them) | No | - |
+| **ph-commons** | `12.4.0` &rarr; `12.5.0` | Maven only | - |
+
+### Allowing a remote scheme again
+
+For the XSLT based engines (`SchematronResourceXSLT`, `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) the block sits in the ph-commons `URIResolver`, so hand in one that permits the scheme:
+
+```java
+final SchematronResourceSCH aSCH = SchematronResourceSCH.builder (aRes)
+                                                        .uriResolver (new DefaultTransformURIResolver ().setAllowedRemoteSchemes ("http",
+                                                                                                                                 "https"))
+                                                        .build ();
+```
+
+For the pure engines (`SchematronResourcePureXPath`, `SchematronResourcePureXslt`) the block sits in the Saxon `Processor`, so set the allowed schemes **before** the first validation:
+
+```java
+SchematronProcessorFactory.setAllowedRemoteSchemes ("http", "https");
+```
+
+Both are global-ish switches on purpose: the `Processor` objects and the compiled artefacts derived from them are cached, so a later change has no effect on what was already created.
+
+### Re-enabling external functions
+
+Disabling external functions is what secure processing means for Saxon; it also disables `xsl:result-document`, the no-namespace `system-property()` and `environment-variable()`. To get the old behaviour back:
+
+```java
+// XSLT based engines
+SchematronTransformerFactory.setTransformerFactoryCustomizer (aTF -> aTF.setAttribute (FeatureKeys.ALLOW_EXTERNAL_FUNCTIONS,
+                                                                                       Boolean.TRUE));
+// pure engines
+SchematronProcessorFactory.setAllowExternalFunctions (true);
+```
+
+Prefer passing data in as a Schematron parameter over re-enabling this.
+
 ## v9.2 &rarr; v10.0
 
 v10 is a **major restructuring** release. Most changes are backward compatible (old names kept as deprecated aliases, old configuration strings still accepted), but there are a handful of genuinely breaking changes &mdash; concentrated in the **SVRL JAXB model**, the **PS data model**, and the **`ESchematronEngine` enum constants**. Read the "At a glance" table first, then the section relevant to how you use the library.
