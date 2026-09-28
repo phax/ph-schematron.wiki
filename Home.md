@@ -29,7 +29,23 @@ The project module structure was heavily reworked for version 6 to be more modul
 This module contains the basic shared components used by the different implementation modules (see below).
 This module is always required.
 
-It transitively depends on [ph-commons, ph-xml, ph-jaxb](https://github.com/phax/ph-commons), [SLF4J](http://www.slf4j.org/) and [Saxon HE](http://saxon.sourceforge.net/).
+It transitively depends on [ph-commons, ph-xml, ph-jaxb](https://github.com/phax/ph-commons) and [SLF4J](http://www.slf4j.org/).
+Since v10.2 it no longer depends on [Saxon HE](http://saxon.sourceforge.net/) - that moved to `ph-schematron-saxon` (see below).
+
+### ph-schematron-saxon
+
+This module contains the Saxon specific parts shared by the implementation modules - among them `SchematronTransformerFactory`, `SchematronProcessorFactory` and `SaxonDOMSource`.
+It was extracted from `ph-schematron-api` in v10.2, so that a consumer that only reads validation results does not need [Saxon HE](http://saxon.sourceforge.net/).
+
+Every implementation module depends on it, so it only needs to be declared explicitly if `ph-schematron-api` is used directly without an implementation module:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-saxon</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
 
 ### ph-schematron-xslt
 

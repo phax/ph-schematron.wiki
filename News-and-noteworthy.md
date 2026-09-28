@@ -1,5 +1,23 @@
 # Releases
 
+v10.2.0 - work in progress
+* **New module `ph-schematron-saxon` - `ph-schematron-api` is now free of Saxon** - the classes that talk to Saxon moved into a new artifact `com.helger.schematron:ph-schematron-saxon`, so that consumers of the API module no longer drag in Saxon HE (5.5 MB) and its `org.xmlresolver:xmlresolver` dependencies.
+  This is relevant for everybody who only *reads* Schematron results - e.g. via `com.helger.schematron.svrl.SVRLResourceError` or `ESchematronEngine` - without ever running a validation.
+  The following classes moved from `ph-schematron-api` to `ph-schematron-saxon`, **without any package, name or signature change**:
+    * `com.helger.schematron.saxon.SaxonDOMSource`
+    * `com.helger.schematron.saxon.SaxonNamespaceContext`
+    * `com.helger.schematron.saxon.SaxonSecureResourceResolver`
+    * `com.helger.schematron.saxon.SchematronProcessorFactory`
+    * `com.helger.schematron.saxon.SchematronTransformerFactory`
+    * `com.helger.schematron.api.telemetry.SaxonTraceListenerInstaller`
+    * `com.helger.schematron.api.telemetry.SchematronTraceListener`
+    * `com.helger.schematron.api.xslt.SchematronXSLTValidator`
+    * `com.helger.schematron.api.xslt.AbstractSchematronXSLTBasedResource`
+  Everything else stays in `ph-schematron-api` - in particular the whole `com.helger.schematron.svrl` package (including `SVRLHelper`, `SVRLMarshaller` and `SVRLResourceError`), `ESchematronEngine`, `ISchematronResource`, `com.helger.schematron.resolve` and the telemetry SPI (`ISchematronTemplateTelemetry`, `SchematronTemplateInfo`, `CSchematronTelemetry`, `RuleDurationTemplateTelemetry`, `SvrlTelemetryEmitter`).
+  **No change is needed** if you depend on one of the engine modules (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`, `ph-schematron-pure-xpath`, `ph-schematron-pure-xslt`) - they all depend on `ph-schematron-saxon` and therefore still bring Saxon along. Only a project that depends on `ph-schematron-api` *directly* **and** uses one of the nine classes above needs to add the new dependency. See the [[Migrations]] page for details.
+  As a side effect, `ph-schematron-model` is now free of Saxon as well.
+* The SPI implementation `ThirdPartyModuleProvider_ph_schematron` moved to `ph-schematron-saxon` and was renamed to `ThirdPartyModuleProvider_ph_schematron_saxon`, because Saxon HE is no longer a dependency of `ph-schematron-api`.
+
 v10.1.0 - 2026-09-22
 * **The Saxon `Processor` objects of the pure engines are now secured too** - `ph-schematron-pure-xpath` and `ph-schematron-pure-xslt` talk to Saxon through the s9api instead of through JAXP, so they never went through `SchematronTransformerFactory` and consequently had *no* security constraints at all: `doc()`, `document()` and `unparsed-text()` happily dereferenced any remote URL (Server Side Request Forgery).
   A cross-engine test (`SchematronRemoteAccessTest` in `ph-schematron-it`) now runs a local HTTP server and asserts that **no** engine performs a single outbound request for any of those functions, and that a local resource is still resolved by all of them.

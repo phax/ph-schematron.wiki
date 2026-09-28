@@ -1,6 +1,74 @@
 This page lists known traps and pit falls when migrating from one version to another.
 It is highly recommended to only perform a step of one major version, and not skip a major version.
 
+## v10.1 &rarr; v10.2
+
+v10.2 is a **packaging** release. No class was renamed, no package changed and no method signature was touched &mdash; nine classes simply moved from the JAR `ph-schematron-api` into the new JAR `ph-schematron-saxon`, so that `ph-schematron-api` no longer pulls in Saxon HE.
+
+### At a glance
+
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **Dependency on an engine module** (`ph-schematron-isosch`, `-xslt`, `-schxslt`, `-schxslt2`, `-pure-xpath`, `-pure-xslt`) | They now depend on `ph-schematron-saxon` | No | Nothing |
+| **Dependency on `ph-schematron-api` only, using `com.helger.schematron.svrl`, `ESchematronEngine`, `ISchematronResource`, ...** | Those classes stayed | No | Nothing |
+| **Dependency on `ph-schematron-api` only, using one of the nine moved classes** | They are now in `ph-schematron-saxon` | **Yes, Maven only** | Add the `ph-schematron-saxon` dependency, see below |
+| **`ph-schematron-api` transitively brought Saxon HE** | It no longer does | **Yes, if relied upon** | Declare `net.sf.saxon:Saxon-HE` yourself, or depend on `ph-schematron-saxon` |
+| **`ThirdPartyModuleProvider_ph_schematron`** | Moved to `ph-schematron-saxon` and renamed to `ThirdPartyModuleProvider_ph_schematron_saxon` | Only if referenced in Java | Use the new name |
+| **Java source code** | Unchanged | No | No import changes, no recompilation issues |
+
+### New module: `ph-schematron-saxon`
+
+These classes moved from `ph-schematron-api` to `ph-schematron-saxon`, keeping their fully qualified names:
+
+| Class | Package |
+|-------|---------|
+| `SaxonDOMSource` | `com.helger.schematron.saxon` |
+| `SaxonNamespaceContext` | `com.helger.schematron.saxon` |
+| `SaxonSecureResourceResolver` | `com.helger.schematron.saxon` |
+| `SchematronProcessorFactory` | `com.helger.schematron.saxon` |
+| `SchematronTransformerFactory` | `com.helger.schematron.saxon` |
+| `SaxonTraceListenerInstaller` | `com.helger.schematron.api.telemetry` |
+| `SchematronTraceListener` | `com.helger.schematron.api.telemetry` |
+| `SchematronXSLTValidator` | `com.helger.schematron.api.xslt` |
+| `AbstractSchematronXSLTBasedResource` | `com.helger.schematron.api.xslt` |
+
+Because the package names did not change, **no `import` statement needs to be touched**. The only thing that can break is Maven dependency resolution.
+
+### New reactor order
+
+```
+ph-schematron-testfiles
+ph-schematron-api          <-- Saxon free
+ph-schematron-saxon        <-- new
+ph-schematron-isosch
+ph-schematron-xslt
+ph-schematron-schxslt
+ph-schematron-schxslt2
+ph-schematron-model        <-- Saxon free
+ph-schematron-pure-xpath
+ph-schematron-pure-xslt
+ph-schematron-validator
+ph-schematron-maven-plugin
+ph-schematron-ant-task
+```
+
+### Who needs to act
+
+Only a project that depends on `ph-schematron-api` **directly** *and* uses one of the nine classes listed above. Add:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-saxon</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
+Everybody else does nothing:
+
+* If you depend on an engine module, `ph-schematron-saxon` comes in transitively &mdash; you cannot validate without an engine, and every engine needs Saxon.
+* If you only consume validation *results* &mdash; `SVRLHelper`, `SVRLMarshaller`, `SVRLResourceError`, `SVRLFailedAssert`, `SVRLSuccessfulReport`, `ESchematronEngine` &mdash; everything you use stayed in `ph-schematron-api`, and that artifact is now roughly 5.5 MB lighter, because Saxon HE and `org.xmlresolver:xmlresolver` are gone.
+
 ## v10.0 &rarr; v10.1
 
 v10.1 is a **security hardening** release. There are no renames and no moved classes - everything that breaks does so because a resource that used to be fetched is now refused. If all your Schematron files, their includes and the documents they reference live on the class path or in the file system, nothing changes for you.
