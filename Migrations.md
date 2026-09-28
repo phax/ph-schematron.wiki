@@ -15,6 +15,8 @@ v10.2 is a **packaging** release. No class was renamed, no package changed and n
 | **`ph-schematron-api` transitively brought Saxon HE** | It no longer does | **Yes, if relied upon** | Declare `net.sf.saxon:Saxon-HE` yourself, or depend on `ph-schematron-saxon` |
 | **`ThirdPartyModuleProvider_ph_schematron`** | Moved to `ph-schematron-saxon` and renamed to `ThirdPartyModuleProvider_ph_schematron_saxon` | Only if referenced in Java | Use the new name |
 | **Java source code** | Unchanged | No | No import changes, no recompilation issues |
+| **`ph-schematron-validator` → `com.helger:ph-isorelax`** | Removed; Jing/Trang 20241231 no longer reference `isorelax` | **Yes, if relied upon transitively** | Declare `ph-isorelax` yourself if your own code uses `jp.gr.xml.relax.*` |
+| **`jaxb-impl` / `slf4j-simple` in the Maven plugin and the ANT task** | `compile` → `runtime` scope | No | Nothing — both stay on the runtime class path |
 
 ### New module: `ph-schematron-saxon`
 
