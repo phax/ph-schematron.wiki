@@ -1,5 +1,12 @@
 # Releases
 
+v10.2.1 - work in progress
+* Added the new class `com.helger.schematron.exchange.PSXsltReader` to `ph-schematron-model` that rebuilds a `PSSchema` (and therefore a `.sch` file via `PSWriter`) from an XSLT that was created with the ISO Schematron XSLT pipeline (the one used by `SchematronResourceSCH`), by SchXslt 1.x or by SchXslt2. Other XSLTs are rejected with a `SchematronReadException`.
+  The conversion is lossy because the XSLT does not contain the original Schematron: includes and abstract patterns/rules are already expanded; phases, documentation elements (`p`, `emph`, `dir`, `span`) and rule flags are gone.
+  For SchXslt and SchXslt2, pattern level `let` elements become schema level `let` elements, and SchXslt 1.x does not keep `xsl:function` and `xsl:key` declarations at all.
+  Retained are the namespaces, title, global/pattern/rule `let`, rule contexts and IDs, assert/report tests, IDs, flags, roles and messages, diagnostics, properties as well as top-level `xsl:function` and `xsl:key`.
+* Added the command line tool `com.helger.schematron.exchange.PSXsltToSchMain` (`<input.xslt> [<output.sch>]`) as a wrapper around `PSXsltReader`.
+
 v10.2.0 - 2026-09-28
 * **New module `ph-schematron-saxon` - `ph-schematron-api` is now free of Saxon** - the classes that talk to Saxon moved into a new artifact `com.helger.schematron:ph-schematron-saxon`, so that consumers of the API module no longer drag in Saxon HE (5.5 MB) and its `org.xmlresolver:xmlresolver` dependencies.
   This is relevant for everybody who only *reads* Schematron results - e.g. via `com.helger.schematron.svrl.SVRLResourceError` or `ESchematronEngine` - without ever running a validation.
