@@ -6,6 +6,11 @@ v10.2.1 - work in progress
   For SchXslt and SchXslt2, pattern level `let` elements become schema level `let` elements, and SchXslt 1.x does not keep `xsl:function` and `xsl:key` declarations at all.
   Retained are the namespaces, title, global/pattern/rule `let`, rule contexts and IDs, assert/report tests, IDs, flags, roles and messages, diagnostics, properties as well as top-level `xsl:function` and `xsl:key`.
 * Added the command line tool `com.helger.schematron.exchange.PSXsltToSchMain` (`<input.xslt> [<output.sch>]`) as a wrapper around `PSXsltReader`.
+* The XSLT based engines (`SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) now validate XML read from an `IHasInputStream` (e.g. an `IReadableResource`) on Saxon's native tree model, like an explicit `SaxonDOMSource` does, instead of navigating the wrapped DOM. The `Node` and `Source` based overloads are unchanged.
+* The pure XPath engine no longer copies the `let` definitions and the assert/report list for every matched context node, and binds only the variables an XPath expression references by iterating the referenced variables instead of all variables in scope.
+* `SchematronResourcePureXslt.Builder.buildUncached ()` now keeps the compiled XSLT, so the first validation no longer compiles it a second time.
+* Added `PSXPathVariables.variables ()` to access the variable map without copying.
+* Reading the XML input and applying the Schematron XSLT is now logged on debug level instead of info level.
 
 v10.2.0 - 2026-09-28
 * **New module `ph-schematron-saxon` - `ph-schematron-api` is now free of Saxon** - the classes that talk to Saxon moved into a new artifact `com.helger.schematron:ph-schematron-saxon`, so that consumers of the API module no longer drag in Saxon HE (5.5 MB) and its `org.xmlresolver:xmlresolver` dependencies.
