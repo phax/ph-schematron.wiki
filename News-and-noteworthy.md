@@ -1,5 +1,14 @@
 # Releases
 
+v10.3.1 - work in progress
+* Added the visitor interface `IPSVisitor` and the walker `PSVisitor` to `ph-schematron-model` to visit all elements of a `PSSchema` or a `PSLibrary`.
+  Elements that may have children are reported with a `...Start` and a `...End` callback, all other elements with a single callback that also receives the parent element.
+  Each callback returns an `EContinue` and `EContinue.BREAK` stops the whole walk.
+  Use `IPSVoidVisitor` (wrapped by `PSVoidVisitorWrapper`) for callbacks without a return value.
+* `PSForeignElementVisitor` now uses `PSVisitor` internally.
+* Added the visitor interface `ISVRLVisitor` and the walker `SVRLVisitor` to `ph-schematron-api` to visit all elements of an SVRL document (`SchematronOutputType`) in document order, with the same callback model.
+  Use `ISVRLVoidVisitor` (wrapped by `SVRLVoidVisitorWrapper`) for callbacks without a return value.
+
 v10.3.0 - 2026-10-28
 * Added the new class `com.helger.schematron.exchange.PSXsltReader` to `ph-schematron-model` that rebuilds a `PSSchema` (and therefore a `.sch` file via `PSWriter`) from an XSLT that was created with the ISO Schematron XSLT pipeline (the one used by `SchematronResourceSCH`), by SchXslt 1.x or by SchXslt2.
   Other XSLTs are rejected with a `SchematronReadException`.
