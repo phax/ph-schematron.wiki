@@ -1,6 +1,6 @@
 # Releases
 
-v10.3.1 - work in progress
+v10.3.1 - 2026-11-05
 * Added the visitor interface `IPSVisitor` and the walker `PSVisitor` to `ph-schematron-model` to visit all elements of a `PSSchema` or a `PSLibrary`.
   Elements that may have children are reported with a `...Start` and a `...End` callback, all other elements with a single callback that also receives the parent element.
   Each callback returns an `EContinue` and `EContinue.BREAK` stops the whole walk.
@@ -8,6 +8,12 @@ v10.3.1 - work in progress
 * `PSForeignElementVisitor` now uses `PSVisitor` internally.
 * Added the visitor interface `ISVRLVisitor` and the walker `SVRLVisitor` to `ph-schematron-api` to visit all elements of an SVRL document (`SchematronOutputType`) in document order, with the same callback model.
   Use `ISVRLVoidVisitor` (wrapped by `SVRLVoidVisitorWrapper`) for callbacks without a return value.
+* Added the visitor interface `ISVRLContextVisitor` (wrapped by `SVRLContextVisitorWrapper`) to `ph-schematron-api` that receives each failed assert and successful report together with the active pattern or group and the fired rule it belongs to.
+* `SvrlTelemetryEmitter` is now based on `ISVRLContextVisitor`.
+  The per-assertion spans of asserts and reports inside an `active-group` now carry the ID of that group instead of the ID of the previous `active-pattern`.
+* `PSVersionChecker` is now based on `PSVisitor` and therefore checks all elements of a schema.
+  `<name>` and `<value-of>` inside `<dir>`, `<emph>` and `<span>` are now also reported in `<p>`, `<title>`, `<active>` and `<property>`, and the `href` attribute is now also reported on `<extends>` inside a `<rule>`.
+  This may lead to additional warnings for existing schemas.
 
 v10.3.0 - 2026-10-28
 * Added the new class `com.helger.schematron.exchange.PSXsltReader` to `ph-schematron-model` that rebuilds a `PSSchema` (and therefore a `.sch` file via `PSWriter`) from an XSLT that was created with the ISO Schematron XSLT pipeline (the one used by `SchematronResourceSCH`), by SchXslt 1.x or by SchXslt2.
@@ -39,7 +45,9 @@ v10.3.0 - 2026-10-28
   Previously they were collected unsynchronised in the shared bound schema and never reset.
 * The pure XSLT stylesheet generator looks up diagnostics and properties by ID via a map, and determines the pattern level `let` elements only once per pattern.
 * Reading the XML input and applying the Schematron XSLT is now logged on debug level instead of info level.
-* **Performance compared to v10.2.0** - rough figures from validating the eForms example `cn_24_maximal_error.xml` (73 KB, ~1,100 SVRL entries) with `complete-validation.sch` (for `SchematronResourceXSLT` the prebuilt `schematron_eu_1.0.0.xslt`), with an already compiled Schematron on JDK 21. Both versions used ph-commons 12.5.3 and Saxon HE 12.10. Single runs, so differences below ~15% are within the measurement noise.
+* **Performance compared to v10.2.0** - rough figures from validating the eForms example `cn_24_maximal_error.xml` (73 KB, ~1,100 SVRL entries) with `complete-validation.sch` (for `SchematronResourceXSLT` the prebuilt `schematron_eu_1.0.0.xslt`), with an already compiled Schematron on JDK 21.
+  Both versions used ph-commons 12.5.3 and Saxon HE 12.10.
+  Single runs, so differences below ~15% are within the measurement noise.
 
   | Engine | Time per validation | Memory allocated per validation | Heap retained per compiled Schematron |
   |--------|---------------------|---------------------------------|---------------------------------------|
@@ -64,13 +72,19 @@ v10.2.0 - 2026-09-28
     * `com.helger.schematron.api.xslt.SchematronXSLTValidator`
     * `com.helger.schematron.api.xslt.AbstractSchematronXSLTBasedResource`
   Everything else stays in `ph-schematron-api` - in particular the whole `com.helger.schematron.svrl` package (including `SVRLHelper`, `SVRLMarshaller` and `SVRLResourceError`), `ESchematronEngine`, `ISchematronResource`, `com.helger.schematron.resolve` and the telemetry SPI (`ISchematronTemplateTelemetry`, `SchematronTemplateInfo`, `CSchematronTelemetry`, `RuleDurationTemplateTelemetry`, `SvrlTelemetryEmitter`).
-  **No change is needed** if you depend on one of the engine modules (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`, `ph-schematron-pure-xpath`, `ph-schematron-pure-xslt`) - they all depend on `ph-schematron-saxon` and therefore still bring Saxon along. Only a project that depends on `ph-schematron-api` *directly* **and** uses one of the nine classes above needs to add the new dependency. See the [[Migrations]] page for details.
+  **No change is needed** if you depend on one of the engine modules (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`, `ph-schematron-pure-xpath`, `ph-schematron-pure-xslt`) - they all depend on `ph-schematron-saxon` and therefore still bring Saxon along.
+  Only a project that depends on `ph-schematron-api` *directly* **and** uses one of the nine classes above needs to add the new dependency.
+  See the [[Migrations]] page for details.
   As a side effect, `ph-schematron-model` is now free of Saxon as well.
 * The SPI implementation `ThirdPartyModuleProvider_ph_schematron` moved to `ph-schematron-saxon` and was renamed to `ThirdPartyModuleProvider_ph_schematron_saxon`, because Saxon HE is no longer a dependency of `ph-schematron-api`.
-* **Dependency clean up in all modules** - every module now declares the artifacts it really uses and nothing more. No class and no behaviour changed; only the resolved dependency trees got smaller.
-    * `ph-schematron-validator` no longer depends on `com.helger:ph-isorelax`. Jing and Trang 20241231 contain no reference to the `isorelax` classes any more, so the artifact was dead weight (~78 KB).
-    * `ph-schematron-api` no longer declares `ph-commons:ph-datetime` directly - the SVRL model does not use any date or time type. It is still on the class path through `ph-jaxb-adapter`, so no consumer tree changes.
-    * `ph-schematron-maven-plugin`, `ph-schematron-ant-task` and `ph-schematron-benchmarks` now declare `com.sun.xml.bind:jaxb-impl` (and, where applicable, `slf4j-simple`) in the `runtime` scope instead of `compile`. Both are runtime implementations, not compile time APIs.
+* **Dependency clean up in all modules** - every module now declares the artifacts it really uses and nothing more.
+  No class and no behaviour changed; only the resolved dependency trees got smaller.
+    * `ph-schematron-validator` no longer depends on `com.helger:ph-isorelax`.
+      Jing and Trang 20241231 contain no reference to the `isorelax` classes any more, so the artifact was dead weight (~78 KB).
+    * `ph-schematron-api` no longer declares `ph-commons:ph-datetime` directly - the SVRL model does not use any date or time type.
+      It is still on the class path through `ph-jaxb-adapter`, so no consumer tree changes.
+    * `ph-schematron-maven-plugin`, `ph-schematron-ant-task` and `ph-schematron-benchmarks` now declare `com.sun.xml.bind:jaxb-impl` (and, where applicable, `slf4j-simple`) in the `runtime` scope instead of `compile`.
+      Both are runtime implementations, not compile time APIs.
     * Modules that directly use `ph-xml`, `ph-io`, `ph-cache`, `ph-text`, `Saxon-HE`, `ph-schematron-api` or `ph-schematron-model` now declare them explicitly instead of picking them up transitively.
 
 v10.1.0 - 2026-09-22
@@ -93,24 +107,29 @@ v10.1.0 - 2026-09-22
 * **Bugfix**: the `SchematronPureXsltCache` never produced a cache hit across two `SchematronResourcePureXslt` instances.
   Its cache key contained `System.identityHashCode` of the Saxon `Processor`, while every builder allocated a fresh `Processor` - so every resource compiled its own copy of the very same stylesheet.
   The cache key is now `(resourceID, phase, xsltVersion, tracing)` and the builders default to the shared `SchematronProcessorFactory.getDefault ()`.
-  To keep that safe, a `Processor` that is *not* the shared default now counts as a custom hook - like a custom `URIResolver` or `ErrorListener` - and bypasses the cache, unless `forceCacheResult (true)` is set. Otherwise a caller with its own `Processor` (e.g. carrying extension functions) could receive an `XsltExecutable` that was compiled with a different configuration.
+  To keep that safe, a `Processor` that is *not* the shared default now counts as a custom hook - like a custom `URIResolver` or `ErrorListener` - and bypasses the cache, unless `forceCacheResult (true)` is set.
+  Otherwise a caller with its own `Processor` (e.g. carrying extension functions) could receive an `XsltExecutable` that was compiled with a different configuration.
 * **Updated to ph-commons 12.5.0** (released 2026-09-21), which continues the "security by default" work in `ph-xml` and changes the XML processing defaults of all XSLT based engines (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`).
   The bundled ISO Schematron, SchXslt 1.x and SchXslt 2.x stylesheet chains are unaffected - they use neither extension functions nor `xsl:result-document`, and all their includes are class path based - so a setup that validates with local Schematron files keeps working unchanged.
   `ph-schematron-pure-xpath` and `ph-schematron-pure-xslt` are not affected by the ph-commons change itself, because they do not use `SchematronTransformerFactory` - they are secured separately, see the entry above.
     * **Security fix**: remote resource resolution in XSLT processing is now really denied, and no longer only logged.
-      The v10.0.1 entry below claimed that a blocked resolution "returns `null`, so Saxon applies its own (restricted) default resolution" - that was wrong. Saxon treats `null` as "not handled" and then opened the URI itself, so `document()`, `xsl:import` and `xsl:include` still reached an attacker chosen host (SSRF), despite the warning in the log.
+      The v10.0.1 entry below claimed that a blocked resolution "returns `null`, so Saxon applies its own (restricted) default resolution" - that was wrong.
+      Saxon treats `null` as "not handled" and then opened the URI itself, so `document()`, `xsl:import` and `xsl:include` still reached an attacker chosen host (SSRF), despite the warning in the log.
       ph-commons' `DefaultTransformURIResolver` now resolves a blocked resource to an empty document instead, which cannot be bypassed: `document()` evaluates to an empty node set, and an `xsl:import`/`xsl:include` fails to compile with `XTSE0165`.
       `unparsed-text()` is blocked as well, but reports the obscure `Resolver for unparsed-text() returned non-StreamSource`, because Saxon requires a `StreamSource` for a non-XML resource and the blocked resource is a DOM document.
       To allow specific remote schemes again, hand in a `URIResolver` that permits them - `...builder (...).uriResolver (new DefaultTransformURIResolver ().setAllowedRemoteSchemes ("http", "https"))`.
       Note that a resolver which returns `null` for a remote href no longer results in the remote resource being fetched by a *fallback* resolver - a resolver now has to resolve what it wants to allow.
     * **Bugfix**: `SchematronProviderXSLTPrebuild`, and therefore `SchematronResourceXSLT`, no longer wraps the caller supplied `URIResolver` in another `DefaultTransformURIResolver`.
-      With the changed ph-commons semantics that wrapper ended the resolution of a remote href itself, so it silently overrode a caller supplied resolver that deliberately allowed a remote scheme. The wrapper was redundant anyway - the builder of `SchematronXSLTConfig` already defaults to a `DefaultTransformURIResolver` with the resource's parent directory as base URL, exactly like the other XSLT based engines.
+      With the changed ph-commons semantics that wrapper ended the resolution of a remote href itself, so it silently overrode a caller supplied resolver that deliberately allowed a remote scheme.
+      The wrapper was redundant anyway - the builder of `SchematronXSLTConfig` already defaults to a `DefaultTransformURIResolver` with the resource's parent directory as base URL, exactly like the other XSLT based engines.
     * **Incompatible change**: `FEATURE_SECURE_PROCESSING` is now enabled on every `TransformerFactory` created by `SchematronTransformerFactory`, because `XMLFactory.defaultCustomizeTransformerFactory (TransformerFactory)` of ph-commons applies it.
       Saxon implements secure processing by setting `FeatureKeys.ALLOW_EXTERNAL_FUNCTIONS` to `false`, so in a custom Schematron or XSLT file:
       * `xsl:result-document` with an `href` no longer compiles - the error is `XTSE0010` ("xsl:result-document is disabled when extension functions are disabled").
-      * `system-property()` with a name in no namespace returns the empty string instead of the JVM system property. A prefixed name like `system-property('xsl:vendor')` is unaffected, and so are the `system-property('xsl:product-name')` calls of the SchXslt 1.x stylesheets.
+      * `system-property()` with a name in no namespace returns the empty string instead of the JVM system property.
+        A prefixed name like `system-property('xsl:vendor')` is unaffected, and so are the `system-property('xsl:product-name')` calls of the SchXslt 1.x stylesheets.
       * `environment-variable()`, `available-environment-variables()` and `available-system-properties()` return the empty sequence.
-      * a reflexive Java call (a `java:` namespace URI) is rejected with "External function calls have been disabled". This only matters with Saxon-PE/EE, because Saxon-HE - the edition this project depends on - never supported reflexive calls in the first place.
+      * a reflexive Java call (a `java:` namespace URI) is rejected with "External function calls have been disabled".
+        This only matters with Saxon-PE/EE, because Saxon-HE - the edition this project depends on - never supported reflexive calls in the first place.
       * extension functions that are registered programmatically on the Saxon `Processor`, e.g. from `...builder (...).transformerFactoryCustomizer (...)`, keep working: Saxon considers an `ExtensionFunctionDefinition` trusted and allows calls to it even with external functions disabled.
       To opt out completely, set `aTF.setAttribute (FeatureKeys.ALLOW_EXTERNAL_FUNCTIONS, Boolean.TRUE)` from a `transformerFactoryCustomizer` or from the global `SchematronTransformerFactory.setTransformerFactoryCustomizer (Consumer)` - the customizer runs after the ph-commons defaults are applied.
     * `DefaultEntityResolver` - the default entity resolver of `AbstractSchematronResource` for reading the Schematron resource - now blocks remote URL schemes as well and resolves such an entity to an empty document.
@@ -120,8 +139,12 @@ v10.1.0 - 2026-09-22
       ph-commons additionally tries to deny the external DTD and schema access of that `Validator`, which JING does not support - this logs the two harmless warnings "Validator does not recognize property 'ACCESS_EXTERNAL_DTD'" and "... 'ACCESS_EXTERNAL_SCHEMA'" per created validator.
 * New tests for all the XML processing defaults described above: `SchematronSecureProcessingTest` in `ph-schematron-xslt`, `SchematronRemoteAccessTest` in `ph-schematron-it`, `SchematronProcessorFactoryTest` and `SaxonSecureResourceResolverTest` in `ph-schematron-api` plus `SchematronTransformerFactoryTest.testSecureProcessingEnabledByDefault`.
 * **Reviewed the `@Immutable` / `@ThreadSafe` / `@NotThreadSafe` annotations of all classes** of all modules, and corrected them where they did not match the actual thread safety of the class.
-    * **Bugfix**: `SchematronTransformerFactory` and `SchematronProcessorFactory` were declared `@Immutable`, although both hold mutable static state. Their customizer field (`setTransformerFactoryCustomizer (Consumer)` resp. `setProcessorCustomizer (Consumer)`) was neither `volatile` nor guarded, so a customizer set from one thread was not guaranteed to be visible to another one. Both fields are now guarded by a `SimpleReadWriteLock` - like the error level determinator of `SVRLHelper` - and both classes are now declared `@ThreadSafe`.
-    * `SVRLLocationBeautifierRegistry` was declared `@NotThreadSafe`, although it holds no mutable state at all. It is now declared `@Immutable`.
+    * **Bugfix**: `SchematronTransformerFactory` and `SchematronProcessorFactory` were declared `@Immutable`, although both hold mutable static state.
+      Their customizer field (`setTransformerFactoryCustomizer (Consumer)` resp.
+      `setProcessorCustomizer (Consumer)`) was neither `volatile` nor guarded, so a customizer set from one thread was not guaranteed to be visible to another one.
+      Both fields are now guarded by a `SimpleReadWriteLock` - like the error level determinator of `SVRLHelper` - and both classes are now declared `@ThreadSafe`.
+    * `SVRLLocationBeautifierRegistry` was declared `@NotThreadSafe`, although it holds no mutable state at all.
+    It is now declared `@Immutable`.
     * Added the missing annotation to 51 classes that carried none.
       No behaviour changed for these - they only document what the classes already did.
       Noteworthy for callers: the Schematron model readers and writers (`PSReader`, `PSWriter`, `PSWriterSettings`), the collecting and logging error handlers, `XPathConfigBuilder` and `DefaultSchematronIncludeResolver` are `@NotThreadSafe` and must not be shared between threads, whereas `PSBoundSchemaCache` is `@ThreadSafe`.
@@ -129,14 +152,19 @@ v10.1.0 - 2026-09-22
 v10.0.2 - 2026-09-07
 * (pure) **Foreign (non-Schematron) elements are now reported as warnings** - fixes [#186](https://github.com/phax/ph-schematron/issues/186).
   The pure XPath engine (`SchematronResourcePureXPath`) can only evaluate Schematron elements and XPath expressions, so elements from other namespaces - typically XSLT ones like `<xsl:function>` or `<xsl:variable>` - were silently ignored so far.
-  Now one warning per foreign element is sent to the configured `IPSErrorHandler` when the schema is bound, naming the element and its namespace URI. Use `SchematronResourcePureXslt` or one of the XSLT based engines if the XSLT elements need to be evaluated.
+  Now one warning per foreign element is sent to the configured `IPSErrorHandler` when the schema is bound, naming the element and its namespace URI.
+  Use `SchematronResourcePureXslt` or one of the XSLT based engines if the XSLT elements need to be evaluated.
   The new helper `PSForeignElementVisitor.forEachForeignElement (PSSchema, BiConsumer)` in `ph-schematron-model` performs the underlying model walk and is engine independent.
 * **New `SaxonDOMSource` to opt into Saxon's native tree model for DOM based validation** - see [#198](https://github.com/phax/ph-schematron/pull/198).
-  When an XML instance is passed to an XSLT based engine as a `javax.xml.transform.dom.DOMSource`, Saxon wraps the DOM and evaluates every XPath step against that wrapper. For large documents - in particular ones with long sibling lists - this repeated navigation dominates the validation runtime.
-  The new class `com.helger.schematron.saxon.SaxonDOMSource` in `ph-schematron-api` is a `DOMSource` subclass that acts as a marker: pass it instead of a plain `DOMSource` to `applySchematronValidation (Source)`, `applySchematronValidationToSVRL (Source)` or `getSchematronValidity (Source)` and the engine builds the transformer's configured native Saxon tree once per validation, instead of navigating the wrapped DOM. The `Node` based overloads always create a plain `DOMSource`, so one of the `Source` based methods must be used to opt in.
-  All XSLT based engines honour it - `SchematronResourceXSLT`, `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2` and `SchematronResourceSchXslt2` - but only if the wrapped node is a `Document` **and** the running transformer is a Saxon one. In every other case it behaves exactly like a regular `DOMSource`.
+  When an XML instance is passed to an XSLT based engine as a `javax.xml.transform.dom.DOMSource`, Saxon wraps the DOM and evaluates every XPath step against that wrapper.
+  For large documents - in particular ones with long sibling lists - this repeated navigation dominates the validation runtime.
+  The new class `com.helger.schematron.saxon.SaxonDOMSource` in `ph-schematron-api` is a `DOMSource` subclass that acts as a marker: pass it instead of a plain `DOMSource` to `applySchematronValidation (Source)`, `applySchematronValidationToSVRL (Source)` or `getSchematronValidity (Source)` and the engine builds the transformer's configured native Saxon tree once per validation, instead of navigating the wrapped DOM.
+  The `Node` based overloads always create a plain `DOMSource`, so one of the `Source` based methods must be used to opt in.
+  All XSLT based engines honour it - `SchematronResourceXSLT`, `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2` and `SchematronResourceSchXslt2` - but only if the wrapped node is a `Document` **and** the running transformer is a Saxon one.
+  In every other case it behaves exactly like a regular `DOMSource`.
   The original DOM is never modified and the converted tree is not cached, so a single `SaxonDOMSource` can be reused across validations and across engines with different Saxon configurations, and later modifications of the DOM are picked up by the next validation.
-  Because the transformation runs on a snapshot, two semantics differ from a regular `DOMSource`: DOM object identity is not retained, and base URIs are resolved against the source's system ID while the tree is built. Stay with a regular `DOMSource` if the stylesheet or an extension function requires the original DOM nodes or the wrapped DOM behaviour.
+  Because the transformation runs on a snapshot, two semantics differ from a regular `DOMSource`: DOM object identity is not retained, and base URIs are resolved against the source's system ID while the tree is built.
+  Stay with a regular `DOMSource` if the stylesheet or an extension function requires the original DOM nodes or the wrapped DOM behaviour.
   This is purely opt-in - existing code keeps the previous wrapped DOM behaviour.
 
 v10.0.1 - 2026-08-17
@@ -152,11 +180,13 @@ v10.0.1 - 2026-08-17
   * The `schxslt2` JAR now also contains the RELAX NG compact grammars `content/svrl.rnc` and `content/svrl-schxslt.rnc`.
     According to their headers they aim to be equivalent to the official SVRL grammar published in the 2025 edition of ISO Schematron, section D3.
 * **Remote resource resolution in XSLT processing is denied by default.** This is not a change of this release but a consequence of the ph-commons version in use (since ph-commons 12.3.2, so it is effective since ph-schematron v10.0.0) that was so far undocumented:
-  the shared Saxon `TransformerFactory` of `SchematronTransformerFactory.getDefault ()` uses ph-commons' `DefaultTransformURIResolver`, which resolves no remote URL scheme at all, to prevent Server Side Request Forgery (SSRF) via XSLT `document()`, `xsl:import` or `xsl:include`. Class path and `file` based resolution is unaffected, so setups where all XSLT documents reside locally keep working unchanged.
-  A blocked resolution is logged as a warning and returns `null`, so Saxon applies its own (restricted) default resolution. To allow specific remote schemes again, pass an own resolver to `SchematronTransformerFactory.createTransformerFactory (ErrorListener, URIResolver)`, e.g. `new DefaultTransformURIResolver ().setAllowedRemoteSchemes ("http", "https")`.
+  the shared Saxon `TransformerFactory` of `SchematronTransformerFactory.getDefault ()` uses ph-commons' `DefaultTransformURIResolver`, which resolves no remote URL scheme at all, to prevent Server Side Request Forgery (SSRF) via XSLT `document()`, `xsl:import` or `xsl:include`.
+  Class path and `file` based resolution is unaffected, so setups where all XSLT documents reside locally keep working unchanged.
+  A blocked resolution is logged as a warning and returns `null`, so Saxon applies its own (restricted) default resolution.
+  To allow specific remote schemes again, pass an own resolver to `SchematronTransformerFactory.createTransformerFactory (ErrorListener, URIResolver)`, e.g. `new DefaultTransformURIResolver ().setAllowedRemoteSchemes ("http", "https")`.
 
 v10.0.0 - 2026-07-16
-* **New submodule `ph-schematron-isosch`** — the SCH → XSLT preprocessing half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain) was extracted into its own artifact. 
+* **New submodule `ph-schematron-isosch`** — the SCH → XSLT preprocessing half of `ph-schematron-xslt` (the ISO Schematron stylesheet chain) was extracted into its own artifact.
   `ph-schematron-xslt` keeps only the "apply a pre-built XSLT to an XML instance" side.
   See the [Migrations](https://github.com/phax/ph-schematron/wiki/Migrations) page for the moved classes, package locations and the Maven dependency to add.
 * **New submodule `ph-schematron-model`** — the engine-agnostic data model, the SCH XML reader/writer, the error handler types and the preprocessor were extracted from `ph-schematron-pure` into a much smaller artifact (no Saxon, no XPath evaluation).
@@ -164,31 +194,44 @@ v10.0.0 - 2026-07-16
   Packages were renamed to drop the `.pure.` segment — see the [Migrations](https://github.com/phax/ph-schematron/wiki/Migrations) page for the rename table and a sed snippet to migrate imports.
 * **New submodule `ph-schematron-pure-xslt`** — pure-Java engine that generates an XSLT 3.0 stylesheet from the parsed `PSSchema` (no external ISO Schematron stylesheet chain) and runs it through Saxon `s9api`.
   Entry point `SchematronResourcePureXslt` accepts `URIResolver`, `ErrorListener` and a configurable XSLT version, supports `<xsl:*>` pass-through (`xsl:function`, `xsl:key`, `xsl:include`, ...) from foreign children of `<sch:schema>` and `<xsl:choose>`-bodied `<sch:let>`.
-  Also ships `SchematronToXsltConverter` — a stand-alone SCH → XSLT tool that emits to a W3C DOM `Document` / `String` / `OutputStream` / `Writer` / `File`. The underlying `PureXsltStylesheetGenerator.generate(...)` returns a DOM `Document` so the runtime can hand it straight to Saxon `XsltCompiler.compile(new DOMSource(...))` without a serialize-then-parse round trip. 
-  The engine's classes follow the `PureXslt*` naming convention (`PureXsltStylesheetGenerator`, `PureXsltQueryBindingTransform`, `PureXsltTelemetry`, `EPureXsltVersion`) so they don't clash with the ISO-XSLT engine's similarly-named types. Both wired into the Maven plugin (`schematronProcessingEngine="pure-xslt"`) and the Ant task.
+  Also ships `SchematronToXsltConverter` — a stand-alone SCH → XSLT tool that emits to a W3C DOM `Document` / `String` / `OutputStream` / `Writer` / `File`.
+  The underlying `PureXsltStylesheetGenerator.generate(...)` returns a DOM `Document` so the runtime can hand it straight to Saxon `XsltCompiler.compile(new DOMSource(...))` without a serialize-then-parse round trip.
+  The engine's classes follow the `PureXslt*` naming convention (`PureXsltStylesheetGenerator`, `PureXsltQueryBindingTransform`, `PureXsltTelemetry`, `EPureXsltVersion`) so they don't clash with the ISO-XSLT engine's similarly-named types.
+  Both wired into the Maven plugin (`schematronProcessingEngine="pure-xslt"`) and the Ant task.
 * **`ph-schematron-pure-xslt` version-conformant output (XSLT 1.0 / 2.0 / 3.0).** `EPureXsltVersion` now covers **XSLT 1.0, 2.0 and 3.0** (default `3.0`), selectable via `SchematronResourcePureXslt.builder().xsltVersion(...)`, `SchematronPureXsltConfig` and `SchematronToXsltConverter.setXsltVersion(...)`.
   The generated stylesheet is now kept conformant to the chosen version — previously the SVRL `@location` was always populated with the XPath 3.0 `fn:path()`, so a stylesheet targeting 2.0 or 1.0 would not compile on a strict processor.
   The `@location` computation is now version-appropriate: `fn:path()` on 3.0, a generated `phsch:path` `xsl:function` on 2.0, and recursive `phsch-path` mode templates (no `xsl:function`) on 1.0.
-  The XSLT 1.0 output was verified end-to-end against the JDK-bundled Xalan (XSLTC), i.e. a genuine XSLT 1.0 processor, for both non-namespaced and namespaced instances. `EPureXsltVersion` also gained `isLT(...)` / `isLE(...)` version-ordering helpers.
-  Caveat: the built-in engine executes on Saxon-HE 12, which is an XSLT 3.0 processor — selecting `1.0` / `2.0` there only activates XSLT *backwards-compatibility mode*, not a true down-level engine. Whether a schema actually runs under a lower version additionally depends on the XPath used in its own `test` / `context` expressions (passed through verbatim); a `queryBinding="xslt2"` schema using e.g. `matches()` still needs a 2.0+ XPath at runtime regardless of the emitted `@version`.
+  The XSLT 1.0 output was verified end-to-end against the JDK-bundled Xalan (XSLTC), i.e. a genuine XSLT 1.0 processor, for both non-namespaced and namespaced instances.
+  `EPureXsltVersion` also gained `isLT(...)` / `isLE(...)` version-ordering helpers.
+  Caveat: the built-in engine executes on Saxon-HE 12, which is an XSLT 3.0 processor — selecting `1.0` / `2.0` there only activates XSLT *backwards-compatibility mode*, not a true down-level engine.
+  Whether a schema actually runs under a lower version additionally depends on the XPath used in its own `test` / `context` expressions (passed through verbatim); a `queryBinding="xslt2"` schema using e.g. `matches()` still needs a 2.0+ XPath at runtime regardless of the emitted `@version`.
 * **Engine naming consolidated.** `SchematronResourcePure` is now a deprecated source-compatible alias of `SchematronResourcePureXPath` (the canonical name; covariant setters keep chained code compiling).
   `ESchematronMode` is merged into `ESchematronEngine` — the latter now also covers the previous Mode-only `XSLT_PREBUILT` value and accepts every pre-v10 id (`schematron`, `sch`, `schxslt-xslt2`, `pure-saxon`, ...) as aliases.
   The Maven-plugin `schematronProcessingEngine` and Ant-task `schematronProcessingEngine` continue to accept the old strings unchanged.
 * **`SchematronValidationMojo` now supports `schxslt2`.** The Maven plugin's `validate` goal previously only handled `schxslt` (v1);
   selecting `schematronProcessingEngine="schxslt2"` now resolves to `SchematronResourceSchXslt2` (SchXslt v2 / XSLT 3).
   The `phaseName`, `languageCode` and `parameters` parameters apply.
-* **Ant task now supports `schxslt2`.** The Ant `Schematron` task gained a `SCHXSLT2` engine branch resolving to `SchematronResourceSchXslt2` (SchXslt v2 / XSLT 3), so it now handles all six engine values (`pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`) just like the `validate` goal. The `ph-schematron-schxslt2` dependency was added to `ph-schematron-ant-task`.
+* **Ant task now supports `schxslt2`.** The Ant `Schematron` task gained a `SCHXSLT2` engine branch resolving to `SchematronResourceSchXslt2` (SchXslt v2 / XSLT 3), so it now handles all six engine values (`pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2`, `xslt`) just like the `validate` goal.
+  The `ph-schematron-schxslt2` dependency was added to `ph-schematron-ant-task`.
 * **`ph-telemetry` integration.** Both `SchematronResourcePureXPath` and `SchematronResourcePureXslt` expose `setTelemetry(boolean)` and `setPerAssertionTelemetry(boolean)`.
   When enabled, the engines emit OpenTelemetry-shaped spans (`schematron.validate`, `schematron.parse`, `schematron.preprocess`, `schematron.generate`, `schematron.compile`, `schematron.execute`, optional `schematron.assertion`), counters (`schematron.assertions.failed`, `schematron.reports.fired`, `schematron.rules.fired`, `schematron.patterns.active`) and a `schematron.validate.duration` histogram.
   Zero runtime cost when no `ITelemetryTracerSPI` / `ITelemetryMeterSPI` is registered — ph-telemetry degrades to no-op silently.
-  Maven coordinates of `ph-telemetry` moved from `com.helger.commons:ph-telemetry` (formerly bundled with ph-commons) to the standalone repository `com.helger.telemetry:ph-telemetry` (current version `1.0.0-SNAPSHOT`). The Java package `com.helger.telemetry` is unchanged, so source-level imports continue to work; only `pom.xml` `<dependency>` entries that referenced the artifact directly need their `groupId` updated.
+  Maven coordinates of `ph-telemetry` moved from `com.helger.commons:ph-telemetry` (formerly bundled with ph-commons) to the standalone repository `com.helger.telemetry:ph-telemetry` (current version `1.0.0-SNAPSHOT`).
+  The Java package `com.helger.telemetry` is unchanged, so source-level imports continue to work; only `pom.xml` `<dependency>` entries that referenced the artifact directly need their `groupId` updated.
 * **New `ph-schematron-benchmarks` submodule** runs the previously-test-only Main benchmarks as **JMH** suites.
-* **Schematron edition awareness in the model (`ph-schematron-model`).** The PS-model is now aware of which ISO/IEC 19757-3 edition each schema is targeting and can read/write/validate the full grammar of all four published editions (2006 / 2016 / 2020 / 2025). Specifically:
+* **Schematron edition awareness in the model (`ph-schematron-model`).** The PS-model is now aware of which ISO/IEC 19757-3 edition each schema is targeting and can read/write/validate the full grammar of all four published editions (2006 / 2016 / 2020 / 2025).
+  Specifically:
   * **`ESchematronVersion`** gains `SCHEMATRON_2025` (with `LATEST` repointed at it), an `getEditionYear()` accessor returning the four-digit year string used by the new `schematronEdition` attribute, a `getFromEditionYearOrNull(String)` look-up, and an `isOlderThan(ESchematronVersion)` ordering helper.
-  * **PS-model elements completed.** New top-level classes `PSGroup`, `PSLibrary`, `PSRules`, `PSProperties`, `PSProperty`. New base `AbstractPSPatternLike` extracted so that `PSPattern` and `PSGroup` are siblings (an `instanceof PSPattern` no longer matches a `PSGroup`). New attributes: `let@as` (2025), `phase@from`/`@when` (2025), `rule@visit-each`/`@severity` (2025), `assert@severity` and `report@severity` (2025), direct `pattern@role`/`group@role` (2025), `pattern@documents`/`group@documents` (2016), `extends@href` (2016), `diagnostic@role` (2020 RNC), schema-level `<extends>` / `<param>` / `<rules>` / `<group>` (2025), `assert@properties`/`report@properties` IDREFS (2016), and `schema/library` `<properties>` containers (2016). `flag` is now a list-of-tokens datatype (v4) — `IPSHasFlag` exposes `getAllFlags()`/`addFlag(...)` and `setFlag(String)` splits on whitespace. `dir`/`emph`/`span` accept the v4 dynamic group (`<value-of>` and `<name>`).
-  * **`PSSchema.getSchematronEdition()` / `setSchematronEdition(...)`** carry the new 2025 `schematronEdition` attribute (typed `ESchematronVersion`). Reading an unrecognised attribute value emits a warning through the registered error handler.
+  * **PS-model elements completed.** New top-level classes `PSGroup`, `PSLibrary`, `PSRules`, `PSProperties`, `PSProperty`.
+    New base `AbstractPSPatternLike` extracted so that `PSPattern` and `PSGroup` are siblings (an `instanceof PSPattern` no longer matches a `PSGroup`).
+    New attributes: `let@as` (2025), `phase@from`/`@when` (2025), `rule@visit-each`/`@severity` (2025), `assert@severity` and `report@severity` (2025), direct `pattern@role`/`group@role` (2025), `pattern@documents`/`group@documents` (2016), `extends@href` (2016), `diagnostic@role` (2020 RNC), schema-level `<extends>` / `<param>` / `<rules>` / `<group>` (2025), `assert@properties`/`report@properties` IDREFS (2016), and `schema/library` `<properties>` containers (2016).
+    `flag` is now a list-of-tokens datatype (v4) — `IPSHasFlag` exposes `getAllFlags()`/`addFlag(...)` and `setFlag(String)` splits on whitespace.
+    `dir`/`emph`/`span` accept the v4 dynamic group (`<value-of>` and `<name>`).
+  * **`PSSchema.getSchematronEdition()` / `setSchematronEdition(...)`** carry the new 2025 `schematronEdition` attribute (typed `ESchematronVersion`).
+    Reading an unrecognised attribute value emits a warning through the registered error handler.
   * **Library root.** `PSReader.readLibrary()` and `readLibraryFromXML(IMicroElement)` parse a `<library>` root document (the 2025 alternative to `<schema>`); `PSLibrary.getAsMicroElement()` writes it back.
-  * **Central `PSVersionChecker`.** Walks a `PSSchema` and emits warnings for every feature whose introducing edition is newer than the schema's declared `schematronEdition` (or whenever no edition is declared). All warnings route through one private `_warnFeatureUnavailable(...)` method so the wording, severity or channel can be changed in a single place.
+  * **Central `PSVersionChecker`.** Walks a `PSSchema` and emits warnings for every feature whose introducing edition is newer than the schema's declared `schematronEdition` (or whenever no edition is declared).
+    All warnings route through one private `_warnFeatureUnavailable(...)` method so the wording, severity or channel can be changed in a single place.
     The check is invoked automatically at the end of `PSReader.readSchemaFromXML(...)` and at the start of every `PSWriter.write*(...)` / `getXMLString(...)` call (the latter using an internal `LoggingPSErrorHandler` by default, overridable via `PSWriter.setErrorHandler(...)`).
     `queryBinding` values (`xslt2`, `xslt3`, `xpath3`, `xpath31`, `xquery3`, `xquery31`, `xslt4`, `xpath4`, `xquery4`, ...) are mapped to their introducing edition and flagged whenever an explicit older edition is declared.
   * **Validation tightened to v4 RNC three-branch shape** on `PSPattern` / `PSGroup`: is-a forbids `<rule>` and `<let>`, concrete (non-abstract / non-is-a) forbids `<param>`, abstract now allows `<param>` and `<let>` (newly permitted in 2025 — pre-2025 schemas using them are flagged through `PSVersionChecker`, not as a hard error).
@@ -196,21 +239,38 @@ v10.0.0 - 2026-07-16
 
 v9.2.0 - 2026-05-31
 * Updated to SchXslt2 v1.10.3
-* **`ph-schematron-pure` migrated from JAXP XPath to the Saxon s9api.** Schematron expressions are now compiled and evaluated as **XPath 3.1** (default; configurable via the new `EXPathVersion` enum — supports `1.0` / `2.0` / `3.0` / `3.1` / `4.0`). User-facing entry points (`SchematronResourcePure`, `IPSBoundSchema`, `IPSValidationHandler`, `IPSErrorHandler`) keep their DOM `Node` / `NodeList` signatures; the breaking changes are concentrated in `IXPathConfig` / `XPathConfig` / `XPathConfigBuilder` and in the bound-schema internals.
+* **`ph-schematron-pure` migrated from JAXP XPath to the Saxon s9api.** Schematron expressions are now compiled and evaluated as **XPath 3.1** (default; configurable via the new `EXPathVersion` enum — supports `1.0` / `2.0` / `3.0` / `3.1` / `4.0`).
+  User-facing entry points (`SchematronResourcePure`, `IPSBoundSchema`, `IPSValidationHandler`, `IPSErrorHandler`) keep their DOM `Node` / `NodeList` signatures; the breaking changes are concentrated in `IXPathConfig` / `XPathConfig` / `XPathConfigBuilder` and in the bound-schema internals.
   See the [Migrations](https://github.com/phax/ph-schematron/wiki/Migrations) wiki page.
 * (pure) `XPathConfigBuilder` replaces `setXPathFactory(...)` / `setXPathFactoryClass(...)` / `setGlobalXPathFactory(...)` / `setXPathVariableResolver(...)` / `setXPathFunctionResolver(...)` with `setProcessor(Processor)`, `setXPathVersion(EXPathVersion)`, `addExtensionFunction(ExtensionFunction)` / `addAllExtensionFunctions(...)`, and `addExternalVariable(QName, XdmValue)` / `addAllExternalVariables(...)`.
-* (pure) Custom function resolvers based on `javax.xml.xpath.XPathFunction` / `MapBasedXPathFunctionResolver` (from ph-commons) are no longer wired into the engine. Migrate by implementing `net.sf.saxon.s9api.ExtensionFunction`; arguments now arrive as `XdmValue[]` instead of `List<Object>` of DOM `Node`s.
-* (pure) `XQueryAsXPathFunctionConverter.loadXQuery(InputStream)` returns `ICommonsList<ExtensionFunction>` instead of `MapBasedXPathFunctionResolver`. Feed the returned list into `XPathConfigBuilder.addAllExtensionFunctions(...)`.
+* (pure) Custom function resolvers based on `javax.xml.xpath.XPathFunction` / `MapBasedXPathFunctionResolver` (from ph-commons) are no longer wired into the engine.
+  Migrate by implementing `net.sf.saxon.s9api.ExtensionFunction`; arguments now arrive as `XdmValue[]` instead of `List<Object>` of DOM `Node`s.
+* (pure) `XQueryAsXPathFunctionConverter.loadXQuery(InputStream)` returns `ICommonsList<ExtensionFunction>` instead of `MapBasedXPathFunctionResolver`.
+  Feed the returned list into `XPathConfigBuilder.addAllExtensionFunctions(...)`.
   The wrapper around an XQuery `UserFunction` now exposes the actual declared argument and result `SequenceType`s, so Saxon applies the same automatic coercion (atomization, cardinality checks, type promotion) that it would for a built-in function — this fixes the long-standing `DOMNodeWrapper cannot be cast to AtomicValue` error when calling e.g. `functx:are-distinct-values(...)`.
 * (pure) `XPathFunctionFromUserFunction` now implements `ExtensionFunction` (Saxon-typed throughout).
-* (pure) `XPathEvaluationHelper` is reshaped around `XPathExecutable` / `XdmItem` / `XdmValue`. Variants such as `evaluateAsNodeList(...)` returning DOM `NodeList` are gone; use `evaluateAsXdmNodes(...)` or `evaluate(...)`.
-* (pure) `XPathLetVariableResolver` no longer implements `javax.xml.xpath.XPathVariableResolver`. It is now a per-thread `QName` → `XdmValue` store used internally during validation.
-* (pure) New `XPathEvaluationContext` (thread-local) is published as part of the SPI. The bound schema installs one per `validate(...)` call; the SVRL handler uses it to re-wrap DOM nodes against the same Saxon document wrapper and to read the currently-effective `<let>` variable bindings.
+* (pure) `XPathEvaluationHelper` is reshaped around `XPathExecutable` / `XdmItem` / `XdmValue`.
+  Variants such as `evaluateAsNodeList(...)` returning DOM `NodeList` are gone; use `evaluateAsXdmNodes(...)` or `evaluate(...)`.
+* (pure) `XPathLetVariableResolver` no longer implements `javax.xml.xpath.XPathVariableResolver`.
+  It is now a per-thread `QName` → `XdmValue` store used internally during validation.
+* (pure) New `XPathEvaluationContext` (thread-local) is published as part of the SPI.
+  The bound schema installs one per `validate(...)` call; the SVRL handler uses it to re-wrap DOM nodes against the same Saxon document wrapper and to read the currently-effective `<let>` variable bindings.
 * (pure) The bound-schema and bound-element types (`PSXPathBoundSchema`, `PSXPathBoundRule`, `PSXPathBoundAssertReport`, `PSXPathBoundElement`, `PSXPathVariables`, `IPSXPathVariables`) now hold Saxon `XPathExecutable` instances instead of `javax.xml.xpath.XPathExpression`.
-* **Behavioural consequence (XPath 1.0 → 3.1).** Expressions that were silently re-interpreted under XPath 1.0 (single-item conversion, implicit string coercion, `eq`/`ne` being syntax errors, etc.) now behave per the XPath 3.1 spec. Schematrons that target XPath 2.0/3.x in their `queryBinding` attribute work as written; Schematrons relying on XPath 1.0 quirks may need adjustment.
-* (pure) **Saxon TinyTree input path.** `SchematronResourcePure.getAsNode(...)` now parses the input XML straight into a Saxon TinyTree (via `Processor.newDocumentBuilder()`) and presents it as a DOM facade (`net.sf.saxon.dom.NodeOverNodeInfo` / `DocumentOverNodeInfo`). Every overload of `applySchematronValidationToSVRL`, `getSchematronValidity` and `applySchematronValidation` that takes a `Source` or `IHasInputStream` goes through this path. The internal validation loop short-circuits the DOM-bridge (`DocumentWrapper.wrap`) when it sees a Saxon-backed facade, so XPath evaluation runs directly against the TinyTree. Measured on JDK 21 against a ~1 MiB document with a representative schema, parse-only is ~28 % slower (Saxon's parser vs Xerces), validate-only is ~8 % faster, total wall-time is ~6 % faster. The win grows for more XPath-heavy schemas / repeated validations of the same document. See `MainBenchmarkDomVsTinyTree` in `ph-schematron-pure/src/test/java`. Caveats: when a custom `EntityResolver` is configured the TinyTree path is bypassed (so the resolver is honoured); the returned DOM facade is read-only (mutating operations throw `NOT_SUPPORTED_ERR`); overloads taking a pre-built `org.w3c.dom.Node` keep their existing behaviour.
-* (pure) `<let>` variables holding a **sequence of atomic values** (e.g. `distinct-values(...)`, `tokenize(...)`, a sequence literal like `('AA','BB')` or a `for ... return` expression) keep their sequence when referenced from another `<let>` or from a `test`. Up to v9.1.1 the JAXP `XPathVariableResolver` could only carry a single `NodeList` / `Double` / `Boolean` / `String` / `Node`, so such a sequence was collapsed into one value and `count($var)` always returned 1 - fixes [#185](https://github.com/phax/ph-schematron/issues/185) and [#199](https://github.com/phax/ph-schematron/issues/199).
-* (pure) `<let>` element bodies are now read instead of being silently discarded — fixes [#189](https://github.com/phax/ph-schematron/issues/189). The body text content is taken as a plain XPath expression when the `value` attribute is absent. XSLT-style bodies (`<xsl:for-each>`, `<xsl:value-of>` ...) still cannot be evaluated by the pure engine, but instead of the cryptic `<let> has no 'value'` failure the user now gets a clear, actionable warning naming the offending child element. Full XSLT-body support is tracked for a future, separate Saxon-XPath-and-XSLT engine module.
+* **Behavioural consequence (XPath 1.0 → 3.1).** Expressions that were silently re-interpreted under XPath 1.0 (single-item conversion, implicit string coercion, `eq`/`ne` being syntax errors, etc.) now behave per the XPath 3.1 spec.
+  Schematrons that target XPath 2.0/3.x in their `queryBinding` attribute work as written; Schematrons relying on XPath 1.0 quirks may need adjustment.
+* (pure) **Saxon TinyTree input path.** `SchematronResourcePure.getAsNode(...)` now parses the input XML straight into a Saxon TinyTree (via `Processor.newDocumentBuilder()`) and presents it as a DOM facade (`net.sf.saxon.dom.NodeOverNodeInfo` / `DocumentOverNodeInfo`).
+  Every overload of `applySchematronValidationToSVRL`, `getSchematronValidity` and `applySchematronValidation` that takes a `Source` or `IHasInputStream` goes through this path.
+  The internal validation loop short-circuits the DOM-bridge (`DocumentWrapper.wrap`) when it sees a Saxon-backed facade, so XPath evaluation runs directly against the TinyTree.
+  Measured on JDK 21 against a ~1 MiB document with a representative schema, parse-only is ~28 % slower (Saxon's parser vs Xerces), validate-only is ~8 % faster, total wall-time is ~6 % faster.
+  The win grows for more XPath-heavy schemas / repeated validations of the same document.
+  See `MainBenchmarkDomVsTinyTree` in `ph-schematron-pure/src/test/java`.
+  Caveats: when a custom `EntityResolver` is configured the TinyTree path is bypassed (so the resolver is honoured); the returned DOM facade is read-only (mutating operations throw `NOT_SUPPORTED_ERR`); overloads taking a pre-built `org.w3c.dom.Node` keep their existing behaviour.
+* (pure) `<let>` variables holding a **sequence of atomic values** (e.g. `distinct-values(...)`, `tokenize(...)`, a sequence literal like `('AA','BB')` or a `for ... return` expression) keep their sequence when referenced from another `<let>` or from a `test`.
+  Up to v9.1.1 the JAXP `XPathVariableResolver` could only carry a single `NodeList` / `Double` / `Boolean` / `String` / `Node`, so such a sequence was collapsed into one value and `count($var)` always returned 1 - fixes [#185](https://github.com/phax/ph-schematron/issues/185) and [#199](https://github.com/phax/ph-schematron/issues/199).
+* (pure) `<let>` element bodies are now read instead of being silently discarded — fixes [#189](https://github.com/phax/ph-schematron/issues/189).
+  The body text content is taken as a plain XPath expression when the `value` attribute is absent.
+  XSLT-style bodies (`<xsl:for-each>`, `<xsl:value-of>` ...) still cannot be evaluated by the pure engine, but instead of the cryptic `<let> has no 'value'` failure the user now gets a clear, actionable warning naming the offending child element.
+  Full XSLT-body support is tracked for a future, separate Saxon-XPath-and-XSLT engine module.
 
 v9.1.1 - 2025-12-10
 * Added new enumeration `ESchematronEngine` to list the supported engines
@@ -223,7 +283,8 @@ v9.1.0 - 2025-11-16
 * Using JSpecify annotations
 
 v9.0.1 - 2025-09-04
-* The XSLT based transformations use the `Source` based source as the basis. See [#192](https://github.com/phax/ph-schematron/pull/192) - thx @Lukvargen
+* The XSLT based transformations use the `Source` based source as the basis.
+  See [#192](https://github.com/phax/ph-schematron/pull/192) - thx @Lukvargen
 
 v9.0.0 - 2025-08-25
 * Requires Java 17 as the minimum version
