@@ -1,5 +1,12 @@
 # Releases
 
+v10.3.2 - work in progress
+* Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
+  With `false`, IDs that occur more than once (e.g. assert IDs copied by `<extends rule="..."/>`, or pattern IDs from abstract patterns) are kept as they are, like the ISO Schematron XSLT does, instead of being made unique by appending a counter (`NSO_240` became `NSO_2400`).
+  The default is `true` (unchanged), and the new class `PreprocessorIDPool.Unchanged` is the ID pool used for `false`.
+* `PSReader` now reads `<value-of>` inside `<p>` into the new `PSP.addValueOf (PSValueOf)`, with a warning, instead of dropping it.
+  No edition of ISO Schematron permits it there, but the ISO Schematron XSLT evaluates it, e.g. in the PINT Oman rules.
+
 v10.3.1 - 2026-11-05
 * Added the visitor interface `IPSVisitor` and the walker `PSVisitor` to `ph-schematron-model` to visit all elements of a `PSSchema` or a `PSLibrary`.
   Elements that may have children are reported with a `...Start` and a `...End` callback, all other elements with a single callback that also receives the parent element.
