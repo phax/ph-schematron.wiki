@@ -1,5 +1,6 @@
 * [[Home]]
 * [[XSLT processors]]
+* [[Streamability]]
 * [[Schematron Best Practices]]
 * [[News and noteworthy]]
 * [[Maven plugin]]

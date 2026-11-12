@@ -14,6 +14,8 @@ v11.0.0 - work in progress
 * Added `ESchematronEngine.isXsltProcessorSelectable ()` and `SchematronXsltProcessorRegistry.getProcessorOfIDOrDefault (String)`.
 * The Maven plugin (goals `validate` and `convert`) and the Ant task have the new parameter `xsltProcessor` (`saxon` or `phoxtrot`).
   The plugin contains Saxon; to use phoxtrot, add `ph-schematron-phoxtrot` as plugin dependency and set `xsltProcessor` to `phoxtrot`.
+* Added the new module `ph-schematron-streamability` with `SchematronStreamabilityAnalyzer`: it reports per rule whether a Schematron can be validated while streaming the instance document (`motionless`, `burst` or `non-local`), for every engine and without an XSLT processor.
+  The Maven plugin has the new goal `streamability` and the Ant task the new task `SchematronStreamability`, both with an optional `maximumClass` that fails the build.
 
 v10.3.2 - work in progress
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.

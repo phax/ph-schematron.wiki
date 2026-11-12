@@ -126,3 +126,29 @@ The `schematron-preprocess` element allows for the following attributes:
   * `boolean` **keepReports** - `true` to keep `<report>`-elements, `false` to change them to `<assert>`-elements. Default is `false`.
   * `boolean` **keepEmptyPatterns** - `true` to keep `<pattern>`-elements without rules, `false` to delete them. Default is `true`.
   * `boolean` **failOnError** - `true` to break the build if an error occurred, `false` to continue with the following tasks on error.
+
+## Report the streamability of a Schematron (since 11.0.0)
+
+Reports per rule whether a Schematron can be validated while streaming the instance document (`motionless`, `burst` or `non-local`), and optionally fails if the Schematron needs more than a maximum class.
+See [[Streamability]] for what the classes mean and what is analysed.
+
+### Declare the task
+
+```xml
+<taskdef name="schematron-streamability" classname="com.helger.schematron.ant.SchematronStreamability" />
+```
+
+For this Ant Task to be available you need to include the `ph-schematron-ant-task` "JAR with dependencies" in your classpath.
+
+### Execute task
+
+```xml
+  <target name="streamability">
+    <schematron-streamability schematronFile="rules.sch" maximumClass="burst" />
+  </target>
+```
+
+The `schematron-streamability` element allows for the following attributes:
+  * `File` **schematronFile** - The Schematron file to be analysed. This parameter is required.
+  * `String` **maximumClass** - The worst streamability class the Schematron may have: `motionless`, `burst` or `non-local`. If the Schematron needs more, the task fails. If it is not set, the report is only logged.
+  * `boolean` **failOnError** - `true` to break the build if an error occurred (including a Schematron that needs more than `maximumClass`), `false` to continue with the following tasks on error.

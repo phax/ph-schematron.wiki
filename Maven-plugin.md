@@ -148,3 +148,35 @@ The possible configuration parameters are:
 * `keepReports` - Should `<report>` elements be kept or should they be converted to `<assert>` elements? The default value is `false`.
 * `keepEmptyPatterns` - Should `<pattern>` elements without a single rule be kept or deleted? The default value is `false`.
 * `schHeader` (since v6.2.2) - An optional header text that is added to all created SCH files. The text will be added as an XML comment and can be multiline.
+
+## goal to report the streamability of a Schematron (since v11.0.0)
+
+Maven plugin goal to report per rule whether a Schematron can be validated while streaming the instance document (`motionless`, `burst` or `non-local`), and to optionally fail the build if the Schematron needs more than a maximum class.
+See [[Streamability]] for what the classes mean and what is analysed.
+
+By default the plugin is run in the Maven lifecycle phase *process-resources*. The basic configuration of the plugin in the `pom.xml` looks like this (inside the `<build>/<plugins>` element), replacing `x.y.z` with the latest version number:
+
+```xml
+<plugin>
+  <groupId>com.helger.maven</groupId>
+  <artifactId>ph-schematron-maven-plugin</artifactId>
+  <version>x.y.z</version>
+  <executions>
+    <execution>
+      <goals>
+        <goal>streamability</goal>
+      </goals>
+    </execution>
+  </executions>
+  <configuration>
+    <schematronFile>${basedir}/src/main/schematron/rules.sch</schematronFile>
+    <maximumClass>burst</maximumClass>
+  </configuration>
+</plugin>
+```
+
+The possible configuration parameters are:
+* `schematronFile` - The Schematron file to be analysed. This parameter is mandatory.
+* `maximumClass` - The worst streamability class the Schematron may have: `motionless`, `burst` or `non-local`. If the Schematron needs more, the build fails. If it is not set, the report is only logged.
+
+The summary and every expression that is not motionless are logged with level *info*.

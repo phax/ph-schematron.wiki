@@ -106,6 +106,21 @@ The dependency for `ph-schematron-pure` looks like this, replacing `x.y.z` with 
 
 Note: up to and including v5.x the Maven groupId was `com.helger`.
 
+### ph-schematron-streamability
+
+Reports per rule whether a Schematron can be validated while streaming the instance document (since v11.0.0).
+It works for every engine and needs no XSLT processor. See [[Streamability]] for details.
+
+Add the following to your pom.xml to use this artifact, replacing `x.y.z` with the latest version number:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-streamability</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
 ### ph-schematron-validator
 
 It is a validator for Schematron definitions based on RelaxNG definition. This is NOT for validation XML documents against Schematron rules.
