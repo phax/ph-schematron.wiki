@@ -23,6 +23,7 @@ Examples, with `cac:InvoiceLine` as rule context:
 | ---- | ----- | ------ |
 | `@id = 'x'` | motionless | |
 | `ancestor::cac:Invoice/@version` | motionless | |
+| `/cac:Invoice/@version` | motionless | |
 | `cbc:A = 'x' or cbc:B = 'y'` | burst | expression operator or |
 | `sum (cac:Line/cbc:Amount) = cbc:Total` | burst | expression comparison |
 | `../cbc:ID` | non-local | axis step parent::node() |
@@ -32,7 +33,7 @@ Examples, with `cac:InvoiceLine` as rule context:
 ## What is analysed
 
 * The schema is preprocessed first (includes, abstract patterns and rules, `extends`).
-* The rule context is an XSLT pattern: motionless if it can be matched on the streamed node alone, else non-local.
+* The rule context is an XSLT pattern: motionless if it can be matched on the streamed node alone, burst if a predicate reads only the subtree of the node (`cac:InvoiceLine[cbc:Quantity < 0]`), else non-local.
 * The `test` of each `sch:assert` and `sch:report`, the `sch:value-of` and `sch:name` of their messages and of the diagnostics they reference, and the rule's `sch:let`s, with the rule context as context and as the validator evaluates them (effective boolean value of a test, atomised value of a `sch:value-of`).
 * A rule's `sch:let`s are analysed where they are used: an expression is analysed together with the `sch:let`s it uses (directly or through another one). Computing a `sch:let` of the parent (`..`) is motionless; navigating from it is non-local.
 * The `sch:let`s of the schema, the phases and the patterns are computed once with the document node as context. One that reads the instance needs a first pass and is non-local; a rule may compare its value, but navigating from its nodes is non-local. One that does not read the instance (a literal, a value from another document via `document ()`) is motionless.
@@ -42,10 +43,6 @@ The analysis fails closed. These are always non-local:
 * `sch:group`, `pattern/@documents` and `rule/@visit-each` (reported as "unsupported")
 * a `sch:let` with element content instead of a `value` attribute
 * an expression with a static error (the reason names the error)
-
-Known limitations of the current phoxtrot analysis, which make the report more conservative than necessary:
-* A rule context with a predicate that reads the subtree (`cac:InvoiceLine[cbc:Quantity < 0]`) is non-local, although a validator could buffer every candidate and check the predicate on it.
-* A path from the root to the document element's attributes (`/ex:Document/@classification`) is non-local, although the document element is an ancestor of every context.
 
 ## Java API
 
