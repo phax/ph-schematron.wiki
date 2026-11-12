@@ -85,6 +85,18 @@ The following differences are known and reported to phoxtrot:
 
 On both processors ph-schematron checks for an interrupt of the calling thread between the conversion steps (`SchematronInterruptedException`); phoxtrot additionally stops a running transformation when the calling thread is interrupted.
 
+## DOM input
+
+How an XML instance passed as `javax.xml.transform.dom.DOMSource` (or via the `Node` based methods) is validated depends on the processor:
+
+| Processor | Plain `DOMSource` | `SaxonDOMSource` |
+| --------- | ----------------- | ---------------- |
+| Saxon | Every XPath step navigates the wrapped DOM (slow for large documents) | Copied once per validation into Saxon's native tree |
+| phoxtrot | Copied once per validation into the phoxtrot tree | Same as a plain `DOMSource` |
+
+phoxtrot therefore needs no counterpart of `SaxonDOMSource`: every DOM is validated on a snapshot, with the same consequences as described for `SaxonDOMSource` (DOM object identity is not retained).
+XML read by ph-schematron itself (e.g. from an `IReadableResource`) is validated on the native tree of both processors.
+
 ## Speed
 
 Measured on 2026-11-11 (Apple M5, JDK 21, Saxon-HE 13.1, phoxtrot 0.2.0-SNAPSHOT; details in `docs/benchmarks/2026-11-11-phoxtrot-vs-saxon.md` of the repository):
