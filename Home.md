@@ -37,12 +37,26 @@ Since v10.2 it no longer depends on [Saxon HE](http://saxon.sourceforge.net/) - 
 This module contains the Saxon specific parts shared by the implementation modules - among them `SchematronTransformerFactory`, `SchematronProcessorFactory` and `SaxonDOMSource`.
 It was extracted from `ph-schematron-api` in v10.2, so that a consumer that only reads validation results does not need [Saxon HE](http://saxon.sourceforge.net/).
 
-Every implementation module depends on it, so it only needs to be declared explicitly if `ph-schematron-api` is used directly without an implementation module:
+Since v11.0.0 it is one of the two XSLT processors (see [[XSLT processors]]): the XSLT based modules (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`) no longer depend on it, so it must be declared explicitly to use them with Saxon.
+The pure modules (`ph-schematron-pure`, `ph-schematron-pure-xslt`) still depend on it.
 
 ```xml
 <dependency>
   <groupId>com.helger.schematron</groupId>
   <artifactId>ph-schematron-saxon</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
+### ph-schematron-phoxtrot
+
+Since v11.0.0 this module contains the XSLT processor phoxtrot, a Java XPath 3.1 / XSLT 3.0 processor, as an alternative to Saxon for the XSLT based modules.
+See [[XSLT processors]] for its settings and the known differences to Saxon.
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-phoxtrot</artifactId>
   <version>x.y.z</version>
 </dependency>
 ```

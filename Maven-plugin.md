@@ -48,6 +48,7 @@ Example:
 * `showProgress` (since v6.2.8) - If the transformation of a Schematron to XSLT takes longer than 5 seconds, a message is displayed every 5 seconds to inform you that the transformation is still in progress. This is enabled by default.
 * `stopOnError` (since v6.3.2) - If an error occurs, shall the conversion stop or shall the next file be tried? For backwards compatibility reason, this is enabled by default.
 * `schematronEngine` (since v9.1.1) - Select the Schematron to XSLT engine to use. Valid values are `iso-schematron`, `schxslt` and `schxslt2`. The default value is `iso-schematron`.
+* `xsltProcessor` (since v11.0.0) - The XSLT processor that runs the conversion: `saxon` or `phoxtrot` (see [[XSLT processors]]). The plugin contains Saxon. To use phoxtrot, add `ph-schematron-phoxtrot` as plugin dependency (see below) and set this parameter to `phoxtrot` - with two processors on the class path it must be set.
 
 ## goal to validate XML instances against Schematron rules
 
@@ -90,6 +91,30 @@ The possible configuration parameters are:
 * `forceCacheResult` (since v5.2.1) - Force the caching of results of the conversion from SCH to XSLT (the default is `false`)
 * `lenient` (since v5.4.1) - If enabled, old deprecated Schematron namespace URIs can be read. This only has an effect when used with the "pure" engine (the default is `false`)
 * `ignoreWarnings` (since v7.1.2) - If enabled, warnings will not be emitted and will not make the validation fail (the default is `false`)
+* `xsltProcessor` (since v11.0.0) - The XSLT processor for the engines `iso-schematron`, `schxslt`, `schxslt2` and `xslt`: `saxon` or `phoxtrot` (see [[XSLT processors]]). Same rules as for the `convert` goal.
+
+### Using phoxtrot in the Maven plugin (since v11.0.0)
+
+Add `ph-schematron-phoxtrot` as dependency of the plugin and select it, replacing `x.y.z` with the latest version number:
+
+```xml
+<plugin>
+  <groupId>com.helger.maven</groupId>
+  <artifactId>ph-schematron-maven-plugin</artifactId>
+  <version>x.y.z</version>
+  <dependencies>
+    <dependency>
+      <groupId>com.helger.schematron</groupId>
+      <artifactId>ph-schematron-phoxtrot</artifactId>
+      <version>x.y.z</version>
+    </dependency>
+  </dependencies>
+  <configuration>
+    <xsltProcessor>phoxtrot</xsltProcessor>
+    ...
+  </configuration>
+</plugin>
+```
 
 ## goal to preprocess Schematron files
 

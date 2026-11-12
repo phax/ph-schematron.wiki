@@ -49,6 +49,7 @@ The `schematron` element allows for the following attributes:
     * `xslt` - apply a pre-built XSLT file directly.
     
     All engine ids that existed before v10 (`pure`, `schematron`, `sch`, `xslt`) continue to work as aliases, so existing build scripts need no change. Note: prior to v10.0.0 the Ant task only supported `pure`, `schematron` and `xslt`.
+  * `String` **xsltProcessor** (since v11.0.0) - The XSLT processor for the engines `iso-schematron`, `schxslt`, `schxslt2` and `xslt`: `saxon` or `phoxtrot` (see [[XSLT processors]]). If not set, the only XSLT processor on the class path is used; with both on the class path it must be set.
   * `File` **svrlDirectory** - An optional directory where the SVRL files should be written to.
   * `String` **phaseName** - The optional Schematron phase to be used. Available for all engines except `xslt` (for a pre-built `xslt` the phase was already fixed when the XSLT was created).
   * `String` **languageCode** - The optional language code to be used. Only used by the XSLT-generating engines `iso-schematron`, `schxslt` and `schxslt2`. It has no effect for the `pure-xpath` / `pure-xslt` engines or for a pre-built `xslt` (there it was defined when the XSLT was created). Default is English (en). Supported language codes are: cs, de, en, fr, nl.

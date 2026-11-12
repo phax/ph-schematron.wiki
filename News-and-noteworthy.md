@@ -1,5 +1,20 @@
 # Releases
 
+v11.0.0 - work in progress
+* Java 21 is now the minimum requirement (previously Java 17).
+* Updated to Saxon-HE 13.1 (previously 12.10).
+* Added the new module `ph-schematron-phoxtrot` with the XSLT processor phoxtrot (`PhoxtrotXsltProcessor`), as an alternative to Saxon.
+  By default it runs without a step limit, without a nesting depth limit and on the phoxtrot thread pool; all three can be changed in `PhoxtrotTransformerFactories`.
+* The XSLT processor of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`) is now pluggable via the new interface `ISchematronXsltProcessor` in `ph-schematron-api`.
+  The modules `ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2` and `ph-schematron-xslt` no longer depend on Saxon: add `ph-schematron-saxon` as a dependency to keep using Saxon.
+  If exactly one XSLT processor is on the class path it is used automatically; otherwise select one with the new builder method `xsltProcessor (...)`.
+  The XSLT processor is part of the compilation cache key.
+* Moved `AbstractSchematronXSLTBasedResource`, `SchematronXSLTValidator` and `SerializedXSLTDocument` from `ph-schematron-saxon` to `ph-schematron-api` (same package).
+* `ISchematronXSLTBasedProvider` has the new method `getXsltProcessor ()`.
+* Added `ESchematronEngine.isXsltProcessorSelectable ()` and `SchematronXsltProcessorRegistry.getProcessorOfIDOrDefault (String)`.
+* The Maven plugin (goals `validate` and `convert`) and the Ant task have the new parameter `xsltProcessor` (`saxon` or `phoxtrot`).
+  The plugin contains Saxon; to use phoxtrot, add `ph-schematron-phoxtrot` as plugin dependency and set `xsltProcessor` to `phoxtrot`.
+
 v10.3.2 - work in progress
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
   With `false`, IDs that occur more than once (e.g. assert IDs copied by `<extends rule="..."/>`, or pattern IDs from abstract patterns) are kept as they are, like the ISO Schematron XSLT does, instead of being made unique by appending a counter (`NSO_240` became `NSO_2400`).

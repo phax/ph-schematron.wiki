@@ -1,6 +1,36 @@
 This page lists known traps and pit falls when migrating from one version to another.
 It is highly recommended to only perform a step of one major version, and not skip a major version.
 
+## v10.x &rarr; v11.0
+
+v11.0 separates the Schematron engine from the XSLT processor that runs it (Saxon or phoxtrot), see [[XSLT processors]].
+
+### At a glance
+
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **Java version** | Java 21 is the minimum (was Java 17) | **Yes** | Run on Java 21 or later |
+| **Dependency on `ph-schematron-isosch`, `-xslt`, `-schxslt` or `-schxslt2`** | They no longer depend on `ph-schematron-saxon` / Saxon HE | **Yes, Maven only** | Add `ph-schematron-saxon` (or `ph-schematron-phoxtrot`) as dependency |
+| **Dependency on `ph-schematron-pure` or `ph-schematron-pure-xslt`** | Unchanged, they still bring Saxon | No | Nothing |
+| **Both `ph-schematron-saxon` and `ph-schematron-phoxtrot` on the class path** | The XSLT processor is no longer implied | **Yes** | Select it with the builder method `xsltProcessor (...)` (or the parameter `xsltProcessor` of the Maven plugin and the Ant task) |
+| **`AbstractSchematronXSLTBasedResource`, `SchematronXSLTValidator`, `SerializedXSLTDocument`** | Moved from `ph-schematron-saxon` to `ph-schematron-api`, same package | Only for a dependency on `ph-schematron-saxon` without `ph-schematron-api` | Nothing, `ph-schematron-saxon` depends on `ph-schematron-api` |
+| **Own implementations of `ISchematronXSLTBasedProvider`** | New method `getXsltProcessor ()` | **Yes** | Implement it |
+| **Own subclasses of `AbstractSchematronXSLTBasedResource`** | The protected constructor has the new parameter `ISchematronXsltProcessor aXsltProcessor` (after the `TransformerFactory` customizer) | **Yes** | Pass `null` for the default processor |
+| **`SchematronProviderXSLTPrebuild`** | New constructor with the XSLT processor; the existing ones use the default processor | No | Nothing |
+| **Saxon HE** | Updated from 12.10 to 13.1 | **Yes, if Saxon APIs are used directly** | Check your own Saxon code against the Saxon 13 changes |
+| **Maven plugin** | Contains Saxon as before; new parameter `xsltProcessor` | No | To use phoxtrot, see [[Maven plugin]] |
+
+### Selecting the XSLT processor
+
+With exactly one XSLT processor module on the class path nothing has to be configured.
+With both on the class path, building a resource without a selected processor fails with an `IllegalStateException`:
+
+```java
+final SchematronResourceSCH aSCH = SchematronResourceSCH.builder (aSchematron)
+                                                        .xsltProcessor (new SaxonXsltProcessor ())
+                                                        .build ();
+```
+
 ## v10.1 &rarr; v10.2
 
 v10.2 is a **packaging** release. No class was renamed, no package changed and no method signature was touched &mdash; nine classes simply moved from the JAR `ph-schematron-api` into the new JAR `ph-schematron-saxon`, so that `ph-schematron-api` no longer pulls in Saxon HE.
