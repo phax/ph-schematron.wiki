@@ -16,6 +16,8 @@ v11.0.0 - work in progress
   The plugin contains Saxon; to use phoxtrot, add `ph-schematron-phoxtrot` as plugin dependency and set `xsltProcessor` to `phoxtrot`.
 * Added the new module `ph-schematron-streamability` with `SchematronStreamabilityAnalyzer`: it reports per rule whether a Schematron can be validated while streaming the instance document (`motionless`, `burst` or `non-local`), for every engine and without an XSLT processor.
   The Maven plugin has the new goal `streamability` and the Ant task the new task `SchematronStreamability`, both with an optional `maximumClass` that fails the build.
+* Removed all elements that were deprecated for removal since v10.0.0: `ESchematronMode`, `ESchematronEngine.PURE`, the constructor `SVRLMarshaller (boolean)`, `SVRLHelper.getAllDiagnosticReferences`, `SVRLHelper.getAllPropertyReferences` and `SVRLHelper.getText`, and `SchematronTransformerFactory.getDefaultSaxonFirst ()` and `createTransformerFactorySaxonFirst (...)`.
+  See [[Migrations]] for the replacements.
 
 v10.3.2 - work in progress
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.

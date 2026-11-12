@@ -19,6 +19,11 @@ v11.0 separates the Schematron engine from the XSLT processor that runs it (Saxo
 | **`SchematronProviderXSLTPrebuild`** | New constructor with the XSLT processor; the existing ones use the default processor | No | Nothing |
 | **Saxon HE** | Updated from 12.10 to 13.1 | **Yes, if Saxon APIs are used directly** | Check your own Saxon code against the Saxon 13 changes |
 | **Maven plugin** | Contains Saxon as before; new parameter `xsltProcessor` | No | To use phoxtrot, see [[Maven plugin]] |
+| **`ESchematronMode`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `ESchematronEngine`, see "Engine selection" in the v9.2 &rarr; v10.0 section below |
+| **`ESchematronEngine.PURE`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `ESchematronEngine.PURE_XPATH` |
+| **`SVRLMarshaller (boolean)`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `new SVRLMarshaller ()` and call `setUseSchema (false)` to disable the XML Schema validation |
+| **`SVRLHelper.getAllDiagnosticReferences`, `getAllPropertyReferences`, `getText`** | Removed (deprecated for removal since v10.0) | **Yes** | Call `getDiagnosticReference ()`, `getPropertyReference ()` or `getText ()` on the `FailedAssert` or `SuccessfulReport` |
+| **`SchematronTransformerFactory.getDefaultSaxonFirst ()`, `createTransformerFactorySaxonFirst (...)`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `getDefault ()` and `createTransformerFactory (ErrorListener, URIResolver)` |
 
 ### Selecting the XSLT processor
 
