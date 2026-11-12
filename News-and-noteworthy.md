@@ -18,6 +18,19 @@ v11.0.0 - work in progress
   The Maven plugin has the new goal `streamability` and the Ant task the new task `SchematronStreamability`, both with an optional `maximumClass` that fails the build.
 * Removed all elements that were deprecated for removal since v10.0.0: `ESchematronMode`, `ESchematronEngine.PURE`, the constructor `SVRLMarshaller (boolean)`, `SVRLHelper.getAllDiagnosticReferences`, `SVRLHelper.getAllPropertyReferences` and `SVRLHelper.getText`, and `SchematronTransformerFactory.getDefaultSaxonFirst ()` and `createTransformerFactorySaxonFirst (...)`.
   See [[Migrations]] for the replacements.
+* Performance of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`):
+  * The SVRL of `applySchematronValidationToSVRL` is read by JAXB directly from the transformation output, without building a DOM first (about 8 % faster per validation).
+  * A Schematron is compiled outside of the cache lock: different Schematrons compile in parallel and cache hits never wait for a compilation; the same Schematron is still compiled only once. Added `AbstractSchematronCache.getChangeCount ()`.
+  * A resource remembers its compiled provider and looks it up again only when the cache was cleared or invalidated.
+  * Resources with parameters are now cached, if all parameter values are `null`, strings, booleans, characters or numbers. This also caches SchXslt 1, which always sets a default parameter and was therefore compiled again for every new resource (validity check with a new resource 681 µs → 56 µs).
+* Performance of the pure XPath engine (`SchematronResourcePure`): the Saxon XPath selectors are reused within a validation and the variables are looked up instead of copied, the validity of the Schematron is checked only once, and the SVRL locations are computed with a cache (SVRL of a flat document with 5,000 items: 200 ms → 4.5 ms).
+  The result of `doc ()` is now kept per expression for the whole validation.
+* Fixed the pure XPath engine failing with an `IllegalStateException` ("Failed to find Node ... at parent") for a failed assert or a successful report on a non-root element, when the XML to validate was a Saxon tree (e.g. read from a resource without entity resolver).
+* Added the builder method `SchematronResourcePure.Builder.copyDomToSaxonTree (boolean)`: when enabled, a DOM document is copied into a Saxon tree before the validation instead of being navigated through the DOM wrapper. Validation handlers then receive DOM facades instead of the original DOM nodes. Default is `false`.
+* Performance of the pure XSLT engine (`SchematronResourcePureXslt`): the SVRL is read by JAXB directly from the transformation output, and `getSchematronValidity` only looks for a failed assert without building the SVRL.
+  A DOM document with a base URI is copied into a Saxon tree only once, so that the global `sch:let`s see the same nodes as the rules.
+* Includes are resolved faster: every included file is read only once, also when it is included several times with different anchors. A cyclic include is now reported as an error instead of failing with a `StackOverflowError`.
+* Faster preprocessing of Schematrons with many repeated IDs, faster reading of SchXslt 2 XSLT files with many patterns, and faster streamability analysis of rules with many `sch:let`s.
 
 v10.3.2 - work in progress
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
