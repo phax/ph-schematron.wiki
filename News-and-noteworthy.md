@@ -33,6 +33,7 @@ v11.0.0 - work in progress
   A DOM document with a base URI is copied into a Saxon tree only once, so that the global `sch:let`s see the same nodes as the rules.
   The SVRL `location` is computed in linear time with Saxon extension functions that remember the positions of all siblings, instead of counting the preceding siblings again for every failure (SVRL of a flat document with 10,000 items, half of them failing: 297 ms → 22 ms).
   The functions are registered on the `Processor` that compiles the stylesheet, also on a custom one; the locations are unchanged, and the XSLT created by `SchematronToXsltConverter` (e.g. the Maven plugin goal `convert`) stays portable.
+  The functions (`SaxonLocationFunctions`, names in `CSchematronLocationFunctions`) are also registered on every `TransformerFactory` created by `SchematronTransformerFactory`, and `index-by-ns-name` on the phoxtrot factories (`PhoxtrotLocationFunctions`), so that other stylesheets can use them.
 * `SchematronResourcePureXslt.isValidSchematron ()` now checks, like the other engines, that the created XSLT compiles, and takes it from the `SchematronPureXsltCache` (previously it only read the Schematron again on every call: all test Schematrons 9.1 ms → 12 µs).
   A Schematron with an invalid XPath expression is therefore no longer considered valid.
 * Includes are resolved faster: every included file is read only once, also when it is included several times with different anchors. A cyclic include is now reported as an error instead of failing with a `StackOverflowError`.
