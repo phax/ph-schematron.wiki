@@ -39,12 +39,14 @@ v11.0.0 - work in progress
 * Includes are resolved faster: every included file is read only once, also when it is included several times with different anchors. A cyclic include is now reported as an error instead of failing with a `StackOverflowError`.
 * Faster preprocessing of Schematrons with many repeated IDs, faster reading of SchXslt 2 XSLT files with many patterns, and faster streamability analysis of rules with many `sch:let`s.
 
-v10.3.2 - work in progress
+v10.3.2 - 2026-11-14
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
   With `false`, IDs that occur more than once (e.g. assert IDs copied by `<extends rule="..."/>`, or pattern IDs from abstract patterns) are kept as they are, like the ISO Schematron XSLT does, instead of being made unique by appending a counter (`NSO_240` became `NSO_2400`).
   The default is `true` (unchanged), and the new class `PreprocessorIDPool.Unchanged` is the ID pool used for `false`.
 * `PSReader` now reads `<value-of>` inside `<p>` into the new `PSP.addValueOf (PSValueOf)`, with a warning, instead of dropping it.
   No edition of ISO Schematron permits it there, but the ISO Schematron XSLT evaluates it, e.g. in the PINT Oman rules.
+* Added the new module `ph-schematron-bom`, a Bill of Materials with the versions of all ph-schematron artifacts.
+  Import it in the `dependencyManagement` section (`<type>pom</type>` and `<scope>import</scope>`) to align the versions of all ph-schematron modules.
 
 v10.3.1 - 2026-11-05
 * Added the visitor interface `IPSVisitor` and the walker `PSVisitor` to `ph-schematron-model` to visit all elements of a `PSSchema` or a `PSLibrary`.
