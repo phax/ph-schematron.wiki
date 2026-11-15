@@ -23,6 +23,7 @@ v11.0 separates the Schematron engine from the XSLT processor that runs it (Saxo
 | **`ESchematronEngine.PURE`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `ESchematronEngine.PURE_XPATH` |
 | **`SVRLMarshaller (boolean)`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `new SVRLMarshaller ()` and call `setUseSchema (false)` to disable the XML Schema validation |
 | **`SVRLHelper.getAllDiagnosticReferences`, `getAllPropertyReferences`, `getText`** | Removed (deprecated for removal since v10.0) | **Yes** | Call `getDiagnosticReference ()`, `getPropertyReference ()` or `getText ()` on the `FailedAssert` or `SuccessfulReport` |
+| **SVRL of the pure engines** (`SchematronResourcePureXPath`, `SchematronResourcePureXslt`) | `svrl:active-pattern` now carries `role` (from the pattern) and `documents` (the URI of the validated document, if known) | Behavioural | Adapt code or tests that compare the SVRL literally |
 | **`SchematronTransformerFactory.getDefaultSaxonFirst ()`, `createTransformerFactorySaxonFirst (...)`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `getDefault ()` and `createTransformerFactory (ErrorListener, URIResolver)` |
 
 ### Selecting the XSLT processor

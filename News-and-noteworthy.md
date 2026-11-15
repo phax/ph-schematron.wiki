@@ -38,6 +38,11 @@ v11.0.0 - work in progress
   A Schematron with an invalid XPath expression is therefore no longer considered valid.
 * Includes are resolved faster: every included file is read only once, also when it is included several times with different anchors. A cyclic include is now reported as an error instead of failing with a `StackOverflowError`.
 * Faster preprocessing of Schematrons with many repeated IDs, faster reading of SchXslt 2 XSLT files with many patterns, and faster streamability analysis of rules with many `sch:let`s.
+* The pure engines (`SchematronResourcePureXPath`, `SchematronResourcePureXslt`) now write the attributes `role` and `documents` on `svrl:active-pattern`.
+  `role` is copied from the pattern; `documents` is the URI of the validated document, like the ISO Schematron XSLT and SchXslt 1 do, and is omitted if the document has no URI.
+  `SchematronResourcePureXslt` writes `documents` only for XSLT 2.0 and 3.0, as XSLT 1.0 has no function for the document URI.
+* Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).
+  This also fixes `getText ()` of `SVRLFailedAssert` and `SVRLSuccessfulReport` and the texts of the `SVRLResourceError`s created from them - fixes [#203](https://github.com/phax/ph-schematron/issues/203).
 
 v10.3.2 - 2026-11-14
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
