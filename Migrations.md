@@ -36,6 +36,52 @@ final SchematronResourceSCH aSCH = SchematronResourceSCH.builder (aSchematron)
                                                         .build ();
 ```
 
+## v10.2 &rarr; v10.3
+
+v10.3 is a **performance and feature** release. No class was renamed or moved and no public method was removed or changed in its signature &mdash; everything listed here as breaking is a change in behaviour.
+The table covers v10.3.0, v10.3.1 and v10.3.2.
+
+### At a glance
+
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **`parameters ()` of `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`** | The compiled XSLT is kept in the resource, also if it was not taken from the cache. Changing the parameters after the first validation no longer changes the compiled XSLT; they are still passed to every validation | **Behavioural** | Create a new resource for different compile-time parameters, see below |
+| **Memory of `SchematronResourceSchXslt_XSLT2`** | The compiled XSLT is now kept per resource instead of being compiled again for every validation (eForms: from 8 minutes to 17 ms per validation, but ~830 MB retained) | **Behavioural** | Reuse one resource instead of holding many instances of the same Schematron |
+| **Resources with `useCache (false)`, or with XSLT parameters or a `TransformerFactory` customiser without `forceCacheResult (true)`** | The compiled XSLT is kept in the resource and compiled only once | Behavioural | Nothing &mdash; build a new resource to force a recompilation |
+| **`ISchematronXSLTBasedProvider.getXSLTDocument ()`** of the SCH, SchXslt, SchXslt2 and prebuilt XSLT providers | The DOM of the XSLT is no longer kept; it is parsed again on the first call (from the serialised form or the XSLT resource) | No | Nothing &mdash; the first call is slower |
+| **`SchematronResourcePureXslt` reading an `IHasInputStream` or a `Source`** | The XML is read into Saxon's TinyTree instead of a DOM; with a custom entity resolver the DOM path is still used | No | Nothing |
+| **`SAXSource` without `XMLReader`** passed to `SchematronResourcePureXPath` or `SchematronResourcePureXslt` | Parsed with the hardened ph-xml `XMLReader` instead of Saxon's default parser | **Yes, if the XML relies on DTDs or external entities** | Pass a `SAXSource` with your own `XMLReader` |
+| **`SchematronResourcePureXslt.Builder.buildUncached ()`** | Keeps the compiled XSLT instead of discarding it | No | Nothing |
+| **Log output** | "Read XML resource ..." and "Applying Schematron XSLT on XML instance ..." are logged on debug instead of info level | **Behavioural, if log lines are evaluated** | Enable debug logging for `com.helger.schematron` |
+| **Variable result type statistics of the pure XPath engine** | Only collected per validation if `SchematronDebug.isDebugLog ()` is enabled | Behavioural | Call `SchematronDebug.setDebugLog (true)` to get them |
+| **Telemetry: per-assertion spans in an `active-group`** (v10.3.1) | Carry the ID of that group instead of the ID of the previous `active-pattern` | **Behavioural, if dashboards filter on it** | Adapt the filters |
+| **`PSVersionChecker`** (v10.3.1) | Checks all elements of a schema, e.g. `<name>` / `<value-of>` inside `<dir>`, `<emph>`, `<span>` and `href` on `<extends>` inside a `<rule>` | Behavioural | Expect additional warnings for existing schemas on reading and writing |
+| **`<value-of>` inside `<p>`** (v10.3.2) | `PSReader` keeps it in the new `PSP.addValueOf (PSValueOf)` with a warning, instead of dropping it; `PSWriter` writes it again | **Behavioural, if `PSP` content is processed** | Code iterating `PSP.getAllContentElements ()` may now see `PSValueOf` instances |
+| **`PSPreprocessor`** (v10.3.2) | New `setMakeIDsUnique (boolean)`; the default `true` keeps the old behaviour | No | Set `false` to keep duplicate IDs like the ISO Schematron XSLT does |
+| **New API** | `PSXsltReader` / `PSXsltToSchMain` (v10.3.0), `PSVisitor`, `SVRLVisitor`, `ISVRLContextVisitor` (v10.3.1), `ph-schematron-bom` (v10.3.2) | No | Optional, see [[News and noteworthy]] |
+| **Dependencies** | ph-commons `12.5.0` &rarr; `12.7.1`, ph-telemetry `1.1.1` &rarr; `1.1.2`, ph-xsds `4.1.0` &rarr; `4.1.2`, SchXslt2 `1.11.2` &rarr; `1.11.3`; JAXB aligned via `jaxb-bom` `4.0.9` | Maven only | Align your own versions of these libraries |
+
+### Changing parameters after the first validation
+
+The XSLT based engines that use the parameters while compiling the Schematron (SCH, SchXslt, SchXslt2) now compile only once per resource.
+Code that reuses a resource with different compile-time parameters must create a new resource instead:
+
+```java
+// v10.2: the second validation recompiled with the new parameter
+// v10.3: the second validation still uses the XSLT compiled with "a"
+aSCH.parameters ().put ("myParam", "a");
+aSCH.applySchematronValidationToSVRL (aXML);
+aSCH.parameters ().put ("myParam", "b");
+aSCH.applySchematronValidationToSVRL (aXML);
+
+// v10.3: one resource per parameter set
+final SchematronResourceSCH aSCH_B = SchematronResourceSCH.builder (aSchematron)
+                                                          .parameter ("myParam", "b")
+                                                          .build ();
+```
+
+As `SchematronResourceSchXslt_XSLT2` always sets the parameter `schxslt.compile.metadata`, this applies to every `SchematronResourceSchXslt_XSLT2`.
+
 ## v10.1 &rarr; v10.2
 
 v10.2 is a **packaging** release. No class was renamed, no package changed and no method signature was touched &mdash; nine classes simply moved from the JAR `ph-schematron-api` into the new JAR `ph-schematron-saxon`, so that `ph-schematron-api` no longer pulls in Saxon HE.
