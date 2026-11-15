@@ -40,7 +40,7 @@ final SchematronResourceSCH aSCH = SchematronResourceSCH.builder (aSchematron)
 ## v10.2 &rarr; v10.3
 
 v10.3 is a **performance and feature** release. No class was renamed or moved and no public method was removed or changed in its signature &mdash; everything listed here as breaking is a change in behaviour.
-The table covers v10.3.0, v10.3.1 and v10.3.2.
+The table covers v10.3.0 to v10.3.3.
 
 ### At a glance
 
@@ -58,6 +58,7 @@ The table covers v10.3.0, v10.3.1 and v10.3.2.
 | **Telemetry: per-assertion spans in an `active-group`** (v10.3.1) | Carry the ID of that group instead of the ID of the previous `active-pattern` | **Behavioural, if dashboards filter on it** | Adapt the filters |
 | **`PSVersionChecker`** (v10.3.1) | Checks all elements of a schema, e.g. `<name>` / `<value-of>` inside `<dir>`, `<emph>`, `<span>` and `href` on `<extends>` inside a `<rule>` | Behavioural | Expect additional warnings for existing schemas on reading and writing |
 | **`<value-of>` inside `<p>`** (v10.3.2) | `PSReader` keeps it in the new `PSP.addValueOf (PSValueOf)` with a warning, instead of dropping it; `PSWriter` writes it again | **Behavioural, if `PSP` content is processed** | Code iterating `PSP.getAllContentElements ()` may now see `PSValueOf` instances |
+| **Rules of a pattern in `SchematronResourcePureXPath`** (v10.3.3) | A node is only processed by the first rule of a pattern that matches it, like in all other engines; later rules of the same pattern no longer fire for it ([#84](https://github.com/phax/ph-schematron/issues/84)) | **Behavioural** | Fewer failed asserts / successful reports for Schematrons with overlapping rule contexts; move a rule into its own pattern if it must see all nodes |
 | **`PSPreprocessor`** (v10.3.2) | New `setMakeIDsUnique (boolean)`; the default `true` keeps the old behaviour | No | Set `false` to keep duplicate IDs like the ISO Schematron XSLT does |
 | **New API** | `PSXsltReader` / `PSXsltToSchMain` (v10.3.0), `PSVisitor`, `SVRLVisitor`, `ISVRLContextVisitor` (v10.3.1), `ph-schematron-bom` (v10.3.2) | No | Optional, see [[News and noteworthy]] |
 | **Dependencies** | ph-commons `12.5.0` &rarr; `12.7.1`, ph-telemetry `1.1.1` &rarr; `1.1.2`, ph-xsds `4.1.0` &rarr; `4.1.2`, SchXslt2 `1.11.2` &rarr; `1.11.3`; JAXB aligned via `jaxb-bom` `4.0.9` | Maven only | Align your own versions of these libraries |

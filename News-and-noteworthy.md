@@ -41,8 +41,12 @@ v11.0.0 - work in progress
 * The pure engines (`SchematronResourcePureXPath`, `SchematronResourcePureXslt`) now write the attributes `role` and `documents` on `svrl:active-pattern`.
   `role` is copied from the pattern; `documents` is the URI of the validated document, like the ISO Schematron XSLT and SchXslt 1 do, and is omitted if the document has no URI.
   `SchematronResourcePureXslt` writes `documents` only for XSLT 2.0 and 3.0, as XSLT 1.0 has no function for the document URI.
+
+v10.3.3 - work in progress
 * Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).
   This also fixes `getText ()` of `SVRLFailedAssert` and `SVRLSuccessfulReport` and the texts of the `SVRLResourceError`s created from them - fixes [#203](https://github.com/phax/ph-schematron/issues/203).
+* Fixed the pure XPath engine applying all rules of a pattern to a node: a node is now only processed by the first rule of a pattern whose context matches it, like the XSLT based engines and the pure XSLT engine do - fixes [#84](https://github.com/phax/ph-schematron/issues/84).
+  Rules after the first matching one no longer fire for that node, so failed asserts and successful reports of these rules disappear.
 
 v10.3.2 - 2026-11-14
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
