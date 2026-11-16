@@ -18,6 +18,11 @@ v11.0.0 - work in progress
   The Maven plugin has the new goal `streamability` and the Ant task the new task `SchematronStreamability`, both with an optional `maximumClass` that fails the build.
 * Removed all elements that were deprecated for removal since v10.0.0: `ESchematronMode`, `ESchematronEngine.PURE`, the constructor `SVRLMarshaller (boolean)`, `SVRLHelper.getAllDiagnosticReferences`, `SVRLHelper.getAllPropertyReferences` and `SVRLHelper.getText`, and `SchematronTransformerFactory.getDefaultSaxonFirst ()` and `createTransformerFactorySaxonFirst (...)`.
   See [[Migrations]] for the replacements.
+* Removed all elements that were deprecated since v10.0.0 (previously kept for backwards compatibility), as resources are created with their builders only:
+  * The class `SchematronResourcePure`: use `SchematronResourcePureXPath`.
+  * The static factory methods `fromClassPath`, `fromFile`, `fromURL`, `fromInputStream`, `fromByteArray`, `fromString` and `fromSchema` of `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT` and `SchematronResourcePureXPath`: use the matching `builderFrom...` method and call `build ()`.
+  * The public constructors of `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT` and `SchematronResourcePureXPath`.
+  * The setters of the resources: `setPhase`, `setLanguageCode` and `setForceCacheResult` of the SCH based XSLT engines, `setUseCache` and `setLenient` (also removed from `ISchematronResource`), `setErrorListener`, `setURIResolver`, `setEntityResolver`, `setOutputValidityDeterminator` and `setValidateSVRL` (also removed from `ISchematronXSLTBasedResource`), and `setPhase`, `setErrorHandler`, `setCustomValidationHandler`, `setXPathConfig` and `setEntityResolver` of `SchematronResourcePureXPath`: use the corresponding builder methods (e.g. `phase (...)`, `uriResolver (...)`, `xpathConfig (...)`).
 * Performance of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`):
   * The SVRL of `applySchematronValidationToSVRL` is read by JAXB directly from the transformation output, without building a DOM first (about 8 % faster per validation).
   * A Schematron is compiled outside of the cache lock: different Schematrons compile in parallel and cache hits never wait for a compilation; the same Schematron is still compiled only once.
@@ -27,10 +32,10 @@ v11.0.0 - work in progress
     This also caches SchXslt 1, which always sets a default parameter and was therefore compiled again for every new resource (validity check with a new resource 681 µs → 56 µs).
   * The conversion steps of ISO Schematron and SchXslt 1 pass the intermediate document to Saxon as a native tree instead of a wrapped DOM (conversion on Saxon: ISO 65 ms → 7 ms, SchXslt 1 8.7 ms → 6.0 ms).
     On Saxon this changes the values of `generate-id()` in the created XSLT, and therefore the IDs of patterns created from abstract patterns (e.g. in `svrl:active-pattern/@id`); nothing else changes.
-* Performance of the pure XPath engine (`SchematronResourcePure`): the Saxon XPath selectors are reused within a validation and the variables are looked up instead of copied, the validity of the Schematron is checked only once, and the SVRL locations are computed with a cache (SVRL of a flat document with 5,000 items: 200 ms → 4.5 ms).
+* Performance of the pure XPath engine (`SchematronResourcePureXPath`): the Saxon XPath selectors are reused within a validation and the variables are looked up instead of copied, the validity of the Schematron is checked only once, and the SVRL locations are computed with a cache (SVRL of a flat document with 5,000 items: 200 ms → 4.5 ms).
   The result of `doc ()` is now kept per expression for the whole validation.
 * Fixed the pure XPath engine failing with an `IllegalStateException` ("Failed to find Node ... at parent") for a failed assert or a successful report on a non-root element, when the XML to validate was a Saxon tree (e.g. read from a resource without entity resolver).
-* Added the builder method `SchematronResourcePure.Builder.copyDomToSaxonTree (boolean)`: when enabled, a DOM document is copied into a Saxon tree before the validation instead of being navigated through the DOM wrapper.
+* Added the builder method `SchematronResourcePureXPath.Builder.copyDomToSaxonTree (boolean)`: when enabled, a DOM document is copied into a Saxon tree before the validation instead of being navigated through the DOM wrapper.
   Validation handlers then receive DOM facades instead of the original DOM nodes.
   Default is `false`.
 * Performance of the pure XSLT engine (`SchematronResourcePureXslt`): the SVRL is read by JAXB directly from the transformation output, and `getSchematronValidity` only looks for a failed assert without building the SVRL.

@@ -81,7 +81,7 @@ The latter decides which SVRL elements make a document invalid; besides the defa
 
 ## Validation via Pure XPath
 
-As an alternative to the XSLT based approach, `ph-schematron-pure` offers a Java implementation of the Schematron XPath binding: `com.helger.schematron.pure.SchematronResourcePureXPath` (`SchematronResourcePure` is its deprecated pre-v10 name).
+As an alternative to the XSLT based approach, `ph-schematron-pure` offers a Java implementation of the Schematron XPath binding: `com.helger.schematron.pure.SchematronResourcePureXPath` (its pre-v10 name `SchematronResourcePure` was removed in v11.0.0).
 It creates the same results as the XSLT approach - validity checks and SVRL documents - without the conversion to XSLT.
 Its limitation is that it only supports XPath expressions in the Schematron, but no XSLT (e.g. no `xsl:function`).
 For Schematrons with XSLT content, use one of the XSLT based engines.
