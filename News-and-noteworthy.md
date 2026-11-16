@@ -24,6 +24,10 @@ v11.0.0 - work in progress
   * The public constructors of `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT` and `SchematronResourcePureXPath`.
     The public constructor of `SchematronResourceSCH` is now deprecated for removal, use `SchematronResourceSCH.builder (...)`.
   * The setters of the resources: `setPhase`, `setLanguageCode` and `setForceCacheResult` of the SCH based XSLT engines, `setUseCache` and `setLenient` (also removed from `ISchematronResource`), `setErrorListener`, `setURIResolver`, `setEntityResolver`, `setOutputValidityDeterminator` and `setValidateSVRL` (also removed from `ISchematronXSLTBasedResource`), and `setPhase`, `setErrorHandler`, `setCustomValidationHandler`, `setXPathConfig` and `setEntityResolver` of `SchematronResourcePureXPath`: use the corresponding builder methods (e.g. `phase (...)`, `uriResolver (...)`, `xpathConfig (...)`).
+* Much faster conversion of ISO Schematron files with abstract patterns that have many parameters, like EN 16931 and its national CIUS (`SchematronResourceSCH`, Maven goal `convert`, Ant task `schematron-convert`, command line `convert`).
+  The abstract pattern expansion (`iso_abstract_expand.xsl`) searched the whole document for the parameters again for every parameter of every attribute and text; it now looks them up once via a key.
+  Converting SI-UBL 2.0.3.13 on Saxon takes about 1 second instead of 25 seconds, and all 53 SimplerInvoicing and NLCIUS Schematrons of phive-rules 10 seconds instead of 15 minutes (on phoxtrot: 19 seconds instead of almost 6 minutes).
+  The created XSLT is unchanged.
 * Performance of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`):
   * The SVRL of `applySchematronValidationToSVRL` is read by JAXB directly from the transformation output, without building a DOM first (about 8 % faster per validation).
   * A Schematron is compiled outside of the cache lock: different Schematrons compile in parallel and cache hits never wait for a compilation; the same Schematron is still compiled only once.

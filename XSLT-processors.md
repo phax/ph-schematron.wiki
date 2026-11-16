@@ -102,7 +102,7 @@ XML read by ph-schematron itself (e.g. from an `IReadableResource`) is validated
 Measured on 2026-11-11 (Apple M5, JDK 21, Saxon-HE 13.1, phoxtrot 0.2.0-SNAPSHOT; details in `docs/benchmarks/2026-11-11-phoxtrot-vs-saxon.md` of the repository):
 
 * Validation with a compiled Schematron is 4 to 10 % faster on phoxtrot than on Saxon for documents with 2,000 or more elements, with 5 to 10 % more allocation. For very small documents (about 60 µs per validation) phoxtrot takes about 1.1 times Saxon's time.
-* Converting a Schematron to XSLT is about 8 times faster on phoxtrot for the ISO Schematron engine, and on par or slightly faster for SchXslt 1 and 2 (the Saxon measurements of these two vary a lot).
+* Converting a Schematron to XSLT takes 1.38 times Saxon's time on phoxtrot for the ISO Schematron engine, 1.21 times for SchXslt 1 and is on par for SchXslt 2 (measured on 2026-11-16, after the abstract pattern expansion of the ISO Schematron engine was changed to use a key; before, the ISO conversion was about 8 times faster on phoxtrot).
 
 ## Memory
 
