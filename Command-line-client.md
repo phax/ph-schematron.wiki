@@ -49,13 +49,16 @@ Files outside the mounted directory are not visible in the container, and the ex
 ### Building the image
 
 The `Dockerfile` is in the module `ph-schematron-cli` and copies the shaded JAR from `target/`, so build the module first.
-The image is published manually:
+The image is published manually with the script `docker/build-all.sh`: set `version` in it to the released version, then run
 
 ```
-cd ph-schematron-cli
 mvn install
-docker buildx build --platform linux/amd64,linux/arm64 -t phelger/schematron:x.y.z -t phelger/schematron:latest --push .
+cd docker
+./build-all.sh
 ```
+
+The script fails unless `ph-schematron-cli/target/` contains exactly the shaded JAR of that version.
+It builds both platforms with `docker buildx` and pushes the tags `x.y.z` and `latest`.
 
 ## validate
 
