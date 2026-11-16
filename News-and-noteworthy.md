@@ -20,15 +20,19 @@ v11.0.0 - work in progress
   See [[Migrations]] for the replacements.
 * Performance of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`):
   * The SVRL of `applySchematronValidationToSVRL` is read by JAXB directly from the transformation output, without building a DOM first (about 8 % faster per validation).
-  * A Schematron is compiled outside of the cache lock: different Schematrons compile in parallel and cache hits never wait for a compilation; the same Schematron is still compiled only once. Added `AbstractSchematronCache.getChangeCount ()`.
+  * A Schematron is compiled outside of the cache lock: different Schematrons compile in parallel and cache hits never wait for a compilation; the same Schematron is still compiled only once.
+    Added `AbstractSchematronCache.getChangeCount ()`.
   * A resource remembers its compiled provider and looks it up again only when the cache was cleared or invalidated.
-  * Resources with parameters are now cached, if all parameter values are `null`, strings, booleans, characters or numbers. This also caches SchXslt 1, which always sets a default parameter and was therefore compiled again for every new resource (validity check with a new resource 681 µs → 56 µs).
+  * Resources with parameters are now cached, if all parameter values are `null`, strings, booleans, characters or numbers.
+    This also caches SchXslt 1, which always sets a default parameter and was therefore compiled again for every new resource (validity check with a new resource 681 µs → 56 µs).
   * The conversion steps of ISO Schematron and SchXslt 1 pass the intermediate document to Saxon as a native tree instead of a wrapped DOM (conversion on Saxon: ISO 65 ms → 7 ms, SchXslt 1 8.7 ms → 6.0 ms).
     On Saxon this changes the values of `generate-id()` in the created XSLT, and therefore the IDs of patterns created from abstract patterns (e.g. in `svrl:active-pattern/@id`); nothing else changes.
 * Performance of the pure XPath engine (`SchematronResourcePure`): the Saxon XPath selectors are reused within a validation and the variables are looked up instead of copied, the validity of the Schematron is checked only once, and the SVRL locations are computed with a cache (SVRL of a flat document with 5,000 items: 200 ms → 4.5 ms).
   The result of `doc ()` is now kept per expression for the whole validation.
 * Fixed the pure XPath engine failing with an `IllegalStateException` ("Failed to find Node ... at parent") for a failed assert or a successful report on a non-root element, when the XML to validate was a Saxon tree (e.g. read from a resource without entity resolver).
-* Added the builder method `SchematronResourcePure.Builder.copyDomToSaxonTree (boolean)`: when enabled, a DOM document is copied into a Saxon tree before the validation instead of being navigated through the DOM wrapper. Validation handlers then receive DOM facades instead of the original DOM nodes. Default is `false`.
+* Added the builder method `SchematronResourcePure.Builder.copyDomToSaxonTree (boolean)`: when enabled, a DOM document is copied into a Saxon tree before the validation instead of being navigated through the DOM wrapper.
+  Validation handlers then receive DOM facades instead of the original DOM nodes.
+  Default is `false`.
 * Performance of the pure XSLT engine (`SchematronResourcePureXslt`): the SVRL is read by JAXB directly from the transformation output, and `getSchematronValidity` only looks for a failed assert without building the SVRL.
   A DOM document with a base URI is copied into a Saxon tree only once, so that the global `sch:let`s see the same nodes as the rules.
   The SVRL `location` is computed in linear time with Saxon extension functions that remember the positions of all siblings, instead of counting the preceding siblings again for every failure (SVRL of a flat document with 10,000 items, half of them failing: 297 ms → 22 ms).
@@ -36,7 +40,8 @@ v11.0.0 - work in progress
   The functions (`SaxonLocationFunctions`, names in `CSchematronLocationFunctions`) are also registered on every `TransformerFactory` created by `SchematronTransformerFactory`, and `index-by-ns-name` on the phoxtrot factories (`PhoxtrotLocationFunctions`), so that other stylesheets can use them.
 * `SchematronResourcePureXslt.isValidSchematron ()` now checks, like the other engines, that the created XSLT compiles, and takes it from the `SchematronPureXsltCache` (previously it only read the Schematron again on every call: all test Schematrons 9.1 ms → 12 µs).
   A Schematron with an invalid XPath expression is therefore no longer considered valid.
-* Includes are resolved faster: every included file is read only once, also when it is included several times with different anchors. A cyclic include is now reported as an error instead of failing with a `StackOverflowError`.
+* Includes are resolved faster: every included file is read only once, also when it is included several times with different anchors.
+  A cyclic include is now reported as an error instead of failing with a `StackOverflowError`.
 * Faster preprocessing of Schematrons with many repeated IDs, faster reading of SchXslt 2 XSLT files with many patterns, and faster streamability analysis of rules with many `sch:let`s.
 * The pure engines (`SchematronResourcePureXPath`, `SchematronResourcePureXslt`) now write the attributes `role` and `documents` on `svrl:active-pattern`.
   `role` is copied from the pattern; `documents` is the URI of the validated document, like the ISO Schematron XSLT and SchXslt 1 do, and is omitted if the document has no URI.
@@ -44,14 +49,15 @@ v11.0.0 - work in progress
 * The compilation of the Schematron XSLT of `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2` and `SchematronResourceSchXslt2` now locks the shared `TransformerFactory` with a `ReentrantLock` instead of `synchronized`, so that a virtual thread waiting for a parallel compilation no longer blocks its carrier thread.
   Added the class `com.helger.schematron.api.xslt.TransformerFactoryLocks` with one lock per `TransformerFactory` instance.
 
-v10.3.3 - work in progress
+v10.3.3 - 2026-11-16
 * Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).
   This also fixes `getText ()` of `SVRLFailedAssert` and `SVRLSuccessfulReport` and the texts of the `SVRLResourceError`s created from them - fixes [#203](https://github.com/phax/ph-schematron/issues/203).
 * Fixed the pure XPath engine applying all rules of a pattern to a node: a node is now only processed by the first rule of a pattern whose context matches it, like the XSLT based engines and the pure XSLT engine do - fixes [#84](https://github.com/phax/ph-schematron/issues/84).
   Rules after the first matching one no longer fire for that node, so failed asserts and successful reports of these rules disappear.
 * Fixed rules with a `comment()` context never firing - fixes [#83](https://github.com/phax/ph-schematron/issues/83):
   * The XML to validate is now read into a DOM with comments (`AbstractSchematronResource.internalCreateDOMReaderSettings ()`); previously they were dropped when an XSLT based engine read the XML from a resource.
-  * The ISO Schematron skeleton determined its parameter `only-child-elements` the wrong way round: any `(` in a rule context switched off the traversal of comments and processing instructions. Now they are only traversed if a rule context contains `comment(`, `processing-instruction(` or `node(`; all other Schematrons are traversed on elements only, with the same result.
+  * The ISO Schematron skeleton determined its parameter `only-child-elements` the wrong way round: any `(` in a rule context switched off the traversal of comments and processing instructions.
+    Now they are only traversed if a rule context contains `comment(`, `processing-instruction(` or `node(`; all other Schematrons are traversed on elements only, with the same result.
 
 v10.3.2 - 2026-11-14
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
