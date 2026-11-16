@@ -41,12 +41,17 @@ v11.0.0 - work in progress
 * The pure engines (`SchematronResourcePureXPath`, `SchematronResourcePureXslt`) now write the attributes `role` and `documents` on `svrl:active-pattern`.
   `role` is copied from the pattern; `documents` is the URI of the validated document, like the ISO Schematron XSLT and SchXslt 1 do, and is omitted if the document has no URI.
   `SchematronResourcePureXslt` writes `documents` only for XSLT 2.0 and 3.0, as XSLT 1.0 has no function for the document URI.
+* The compilation of the Schematron XSLT of `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2` and `SchematronResourceSchXslt2` now locks the shared `TransformerFactory` with a `ReentrantLock` instead of `synchronized`, so that a virtual thread waiting for a parallel compilation no longer blocks its carrier thread.
+  Added the class `com.helger.schematron.api.xslt.TransformerFactoryLocks` with one lock per `TransformerFactory` instance.
 
 v10.3.3 - work in progress
 * Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).
   This also fixes `getText ()` of `SVRLFailedAssert` and `SVRLSuccessfulReport` and the texts of the `SVRLResourceError`s created from them - fixes [#203](https://github.com/phax/ph-schematron/issues/203).
 * Fixed the pure XPath engine applying all rules of a pattern to a node: a node is now only processed by the first rule of a pattern whose context matches it, like the XSLT based engines and the pure XSLT engine do - fixes [#84](https://github.com/phax/ph-schematron/issues/84).
   Rules after the first matching one no longer fire for that node, so failed asserts and successful reports of these rules disappear.
+* Fixed rules with a `comment()` context never firing - fixes [#83](https://github.com/phax/ph-schematron/issues/83):
+  * The XML to validate is now read into a DOM with comments (`AbstractSchematronResource.internalCreateDOMReaderSettings ()`); previously they were dropped when an XSLT based engine read the XML from a resource.
+  * The ISO Schematron skeleton determined its parameter `only-child-elements` the wrong way round: any `(` in a rule context switched off the traversal of comments and processing instructions. Now they are only traversed if a rule context contains `comment(`, `processing-instruction(` or `node(`; all other Schematrons are traversed on elements only, with the same result.
 
 v10.3.2 - 2026-11-14
 * Added `PSPreprocessor.setMakeIDsUnique (boolean)` to `ph-schematron-model`.
