@@ -18,7 +18,8 @@ The following table shows the different Schematron implementations supported by 
 | SchXslt        | SCH  | ph-schematron-schxslt | `SchematronResourceSchXslt_XSLT2` | Inefficient, as the SCH is converted to XSLT all the time. After conversion use `SchematronResourceXSLT` | 
 | Pure           | SCH  | ph-schematron-pure    | `SchematronResourcePure`          | Is limited to XPath expressions. Can *not* handle XSLT expressions | 
 
-Using the [Maven plugin] is a good way to convert the SCH files to XSLT files at build time.
+Using the [[Maven plugin]] is a good way to convert the SCH files to XSLT files at build time.
+Since v11.0.0 the same functionality is available as [[Command line client]].
 
 ## Project modules
 
@@ -134,3 +135,20 @@ Add the following to your pom.xml to use this artifact, replacing `x.y.z` with t
   <version>x.y.z</version>
 </dependency>
 ```
+
+### ph-schematron-engine-factory
+
+Since v11.0.0 this module contains the logic that the [[Maven plugin]], the [[ANT tasks]] and the [[Command line client]] share: creating the resource of every Schematron engine (`SchematronEngineFactory` with `SchematronEngineSettings`), validating XML files against an expectation (`SchematronValidationRunner`), converting Schematron files to XSLT (`SchematronXsltCreator`), preprocessing (`SchematronFilePreprocessor`) and reading XML catalogs (`SchematronCatalogHelper`).
+It depends on all engine modules, but not on an XSLT processor.
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-engine-factory</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
+### ph-schematron-cli
+
+Since v11.0.0 this module contains the [[Command line client]]. Its executable JAR `ph-schematron-cli-x.y.z-shaded.jar` contains all dependencies.

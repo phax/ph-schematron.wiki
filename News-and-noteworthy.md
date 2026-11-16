@@ -48,6 +48,28 @@ v11.0.0 - work in progress
   `SchematronResourcePureXslt` writes `documents` only for XSLT 2.0 and 3.0, as XSLT 1.0 has no function for the document URI.
 * The compilation of the Schematron XSLT of `SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2` and `SchematronResourceSchXslt2` now locks the shared `TransformerFactory` with a `ReentrantLock` instead of `synchronized`, so that a virtual thread waiting for a parallel compilation no longer blocks its carrier thread.
   Added the class `com.helger.schematron.api.xslt.TransformerFactoryLocks` with one lock per `TransformerFactory` instance.
+* Added the new module `ph-schematron-engine-factory` with the logic that the Maven plugin, the Ant tasks and the upcoming command line client share ([#188](https://github.com/phax/ph-schematron/issues/188)):
+  `SchematronEngineFactory` creates the resource of every `ESchematronEngine` and the XSLT of the engines that create one, from one `SchematronEngineSettings`; `SchematronValidationRunner` validates XML files and checks the expectation; `SchematronXsltCreator` converts Schematron files to XSLT files; `SchematronFilePreprocessor` writes preprocessed Schematron files; `SchematronCatalogHelper` creates a resolver from OASIS XML catalog files.
+* The Maven plugin and the Ant tasks now use this shared logic and offer the same functionality:
+  * Validation (Maven goal `validate`, Ant task `schematron`): only failed asserts and successful reports with level error or fatal error decide whether an XML file is valid.
+    Warnings and information make a file fail only with `failOnValidationWarn` or `failOnValidationInfo`.
+    Previously the Maven goal `validate` failed on every failed assert and successful report, unless `ignoreWarnings` was set.
+    `ignoreWarnings` now only stops logging and counting warnings and information.
+  * The Maven goal `validate` has the new parameters `failOnValidationError`, `failOnValidationWarn`, `failOnValidationInfo`, `errorRoles` and `catalogFiles` (XML catalog files, read with the JDK catalog API).
+    Each failed assert and successful report is now logged with its own level, the SVRL files are written formatted, and a validation that creates no SVRL fails.
+  * The Ant task `schematron` has the new attributes `lenient`, `ignoreWarnings` and `failFast`.
+    An `errorRole` no longer changes the global error level determinator of `SVRLHelper`.
+    With an `xmlcatalog`, the XML files are now read with the catalog for all engines (previously only for `pure-xpath`): external DTDs and entities are loaded only via the catalog, and a DTD or entity that is not in the catalog makes the file fail (it is not loaded from its system ID).
+    Without `failFast`, the expectation failures of all files are reported together at the end.
+  * Added the Ant task `schematron-convert` (`SchematronConvert`) with the parameters of the Maven goal `convert`.
+  * Preprocessing (Maven goal `preprocess`, Ant task `schematron-preprocess`) has one implementation.
+    The Ant task now uses the query binding of the Schematron (previously always XPath), always preprocesses, writes indented with all namespace prefixes of the Schematron, and logs the result of the Schematron version check.
+    In the Ant task `keepEmptyPatterns` now defaults to `false` (previously `true`), like in the Maven goal.
+    The Ant task has the new attributes `schHeader` and `overwriteWithoutNotice`.
+    Fixed the Maven goal overwriting the target file although `overwriteWithoutNotice` was `false`; a failed write now fails the goal or task.
+* Added the command line client `ph-schematron-cli` with the commands `validate`, `convert`, `preprocess`, `streamability` and `check` ([#188](https://github.com/phax/ph-schematron/issues/188)).
+  It offers the functionality of the Maven plugin and the Ant tasks and is distributed as executable JAR `ph-schematron-cli-x.y.z-shaded.jar` with both XSLT processors; Saxon is used unless `--xslt-processor phoxtrot` is given.
+  See [[Command line client]].
 
 v10.3.3 - 2026-11-16
 * Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).

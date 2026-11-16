@@ -5,5 +5,6 @@
 * [[News and noteworthy]]
 * [[Maven plugin]]
 * [[ANT tasks]]
+* [[Command line client]]
 * [[Migrations]]
 * [[License]]

@@ -19,6 +19,11 @@ v11.0 separates the Schematron engine from the XSLT processor that runs it (Saxo
 | **`SchematronProviderXSLTPrebuild`** | New constructor with the XSLT processor; the existing ones use the default processor | No | Nothing |
 | **Saxon HE** | Updated from 12.10 to 13.1 | **Yes, if Saxon APIs are used directly** | Check your own Saxon code against the Saxon 13 changes |
 | **Maven plugin** | Contains Saxon as before; new parameter `xsltProcessor` | No | To use phoxtrot, see [[Maven plugin]] |
+| **Maven goal `validate`** | Only failed asserts and successful reports with level error or fatal error decide whether a file is valid; a file with only warnings or information passes. `ignoreWarnings` only stops logging them | Behavioural | Set `failOnValidationWarn` and/or `failOnValidationInfo` to `true` to fail on them again |
+| **Maven goal `preprocess` with `overwriteWithoutNotice` = `false`** | An existing target file is no longer overwritten (bug fix) | Behavioural | Nothing |
+| **Ant task `schematron-preprocess`** | Uses the query binding of the Schematron (was always XPath), always preprocesses, writes indented; `keepEmptyPatterns` defaults to `false` (was `true`) | Behavioural | Set `keepEmptyPatterns="true"` to keep patterns without rules |
+| **Ant task `schematron` with `xmlcatalog`** | The XML files are read with the catalog for all engines (was only `pure-xpath`); external DTDs and entities are loaded only via the catalog, and a reference that is not in the catalog makes the file fail | Behavioural | Add every DTD and external entity of the XML files to the catalog |
+| **Ant task `schematron` with `errorRole`** | The global error level determinator of `SVRLHelper` is no longer changed | Behavioural | Call `SVRLHelper.setErrorLevelDeterminator` yourself if other code relied on it |
 | **`ESchematronMode`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `ESchematronEngine`, see "Engine selection" in the v9.2 &rarr; v10.0 section below |
 | **`ESchematronEngine.PURE`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `ESchematronEngine.PURE_XPATH` |
 | **`SVRLMarshaller (boolean)`** | Removed (deprecated for removal since v10.0) | **Yes** | Use `new SVRLMarshaller ()` and call `setUseSchema (false)` to disable the XML Schema validation |
