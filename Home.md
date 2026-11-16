@@ -11,12 +11,17 @@ This Wiki should provide you with all the information you need for version 6 and
 
 The following table shows the different Schematron implementations supported by ph-schematron:
 
-| Schematron implementation | Rule representation | Module | Handler Class | Comment |
-| ------------------------- | ------------------- | ------ | ------------- | ------- |
-| ISO Schematron | SCH  | ph-schematron-xslt    | `SchematronResourceSCH`           | Inefficient, as the SCH is converted to XSLT all the time | 
-| ISO Schematron | XSLT | ph-schematron-xslt    | `SchematronResourceXSLT`          |  | 
-| SchXslt        | SCH  | ph-schematron-schxslt | `SchematronResourceSchXslt_XSLT2` | Inefficient, as the SCH is converted to XSLT all the time. After conversion use `SchematronResourceXSLT` | 
-| Pure           | SCH  | ph-schematron-pure    | `SchematronResourcePure`          | Is limited to XPath expressions. Can *not* handle XSLT expressions | 
+| Schematron implementation | Rule representation | Module | Handler Class | XSLT processor | Comment |
+| ------------------------- | ------------------- | ------ | ------------- | -------------- | ------- |
+| ISO Schematron | SCH  | ph-schematron-isosch   | `SchematronResourceSCH`           | Saxon or phoxtrot | The SCH is converted to XSLT with the ISO Schematron XSLTs on first use; the result is cached |
+| SchXslt        | SCH  | ph-schematron-schxslt  | `SchematronResourceSchXslt_XSLT2` | Saxon or phoxtrot | The SCH is converted to XSLT with SchXslt 1 on first use; the result is cached |
+| SchXslt2       | SCH  | ph-schematron-schxslt2 | `SchematronResourceSchXslt2`      | Saxon or phoxtrot | The SCH is converted to XSLT with SchXslt 2 on first use; the result is cached |
+| Prebuilt XSLT  | XSLT | ph-schematron-xslt     | `SchematronResourceXSLT`          | Saxon or phoxtrot | Applies an XSLT that was created before (e.g. at build time) - no conversion at runtime |
+| Pure XPath     | SCH  | ph-schematron-pure     | `SchematronResourcePureXPath`     | - (uses Saxon XPath) | Java implementation, limited to XPath expressions. Can *not* handle XSLT content. `SchematronResourcePure` is its deprecated pre-v10 name |
+| Pure XSLT      | SCH  | ph-schematron-pure-xslt | `SchematronResourcePureXslt`     | Saxon (included) | Creates the XSLT in Java (without the ISO Schematron XSLTs) and runs it on Saxon; supports XSLT content such as `xsl:function` |
+
+The modules `ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2` and `ph-schematron-xslt` need an XSLT processor module as an additional dependency since v11.0.0, see [[XSLT processors]].
+See [[Usage]] for how to validate XML documents with them.
 
 Using the [[Maven plugin]] is a good way to convert the SCH files to XSLT files at build time.
 Since v11.0.0 the same functionality is available as [[Command line client]].
@@ -62,9 +67,23 @@ See [[XSLT processors]] for its settings and the known differences to Saxon.
 </dependency>
 ```
 
+### ph-schematron-isosch
+
+This module uses the original XSLTs provided by the https://github.com/schematron/schematron project to convert SCH to XSLT (`SchematronResourceSCH`).
+
+The dependency for `ph-schematron-isosch` looks like this, replacing `x.y.z` with the latest version number:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-isosch</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
 ### ph-schematron-xslt
 
-This module uses the original XSLTs provided by the https://github.com/schematron/schematron project.
+This module applies XSLTs that were created from a Schematron before, e.g. with the [[Maven plugin]] (`SchematronResourceXSLT`).
 
 The dependency for `ph-schematron-xslt` looks like this, replacing `x.y.z` with the latest version number:
 
@@ -91,6 +110,20 @@ The dependency for `ph-schematron-schxslt` looks like this, replacing `x.y.z` wi
 </dependency>
 ```
 
+### ph-schematron-schxslt2
+
+This module uses the XSLTs of SchXslt 2 (https://codeberg.org/SchXslt/schxslt2) to convert SCH to XSLT (`SchematronResourceSchXslt2`).
+
+The dependency for `ph-schematron-schxslt2` looks like this, replacing `x.y.z` with the latest version number:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-schxslt2</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
+
 ### ph-schematron-pure
 
 Alternatively `ph-schematron-pure` offers a Java-native implementation for the Schematron XPath binding which offers superior performance over the XSLT approach but can only be used, if the Schematron rules consist purely of XPath expressions and don't contain any XSLT.
@@ -106,6 +139,21 @@ The dependency for `ph-schematron-pure` looks like this, replacing `x.y.z` with 
 ```
 
 Note: up to and including v5.x the Maven groupId was `com.helger`.
+
+### ph-schematron-pure-xslt
+
+This module creates an XSLT from the Schematron in Java, without the ISO Schematron XSLTs, and runs it on Saxon (`SchematronResourcePureXslt`).
+Unlike `ph-schematron-pure` it supports Schematrons with XSLT content such as `xsl:function`.
+
+The dependency for `ph-schematron-pure-xslt` looks like this, replacing `x.y.z` with the latest version number:
+
+```xml
+<dependency>
+  <groupId>com.helger.schematron</groupId>
+  <artifactId>ph-schematron-pure-xslt</artifactId>
+  <version>x.y.z</version>
+</dependency>
+```
 
 ### ph-schematron-streamability
 

@@ -33,6 +33,30 @@ Results and info messages go to the standard output, warnings and errors to the 
 | 2 | Invalid command line, e.g. an unknown option, engine or file |
 | 3 | Invalid Schematron or a technical error, e.g. an XML file that cannot be read |
 
+## Docker
+
+The command line client is also available as Docker image [`phelger/schematron`](https://hub.docker.com/r/phelger/schematron), with the tags `x.y.z` and `latest`, for `linux/amd64` and `linux/arm64`.
+It runs the shaded JAR on Java 25; the arguments of `docker run` after the image name are passed to the client.
+The working directory in the container is `/data`, so mount the directory with the files there and use relative paths:
+
+```
+docker run --rm -v "$PWD:/data" phelger/schematron:x.y.z validate -s rules.sch xml/
+```
+
+On Linux the files written by the client (e.g. with `--svrl-dir` or `convert`) belong to `root`, unless the container runs with your user: add `--user "$(id -u):$(id -g)"`.
+Files outside the mounted directory are not visible in the container, and the exit codes are the same as above.
+
+### Building the image
+
+The `Dockerfile` is in the module `ph-schematron-cli` and copies the shaded JAR from `target/`, so build the module first.
+The image is published manually:
+
+```
+cd ph-schematron-cli
+mvn install
+docker buildx build --platform linux/amd64,linux/arm64 -t phelger/schematron:x.y.z -t phelger/schematron:latest --push .
+```
+
 ## validate
 
 ```
