@@ -1,6 +1,6 @@
 # Releases
 
-v11.0.0 - work in progress
+v11.0.0 - 2026-11-17
 * Java 21 is now the minimum requirement (previously Java 17).
 * Updated to Saxon-HE 13.1 (previously 12.10).
 * Added the new module `ph-schematron-phoxtrot` with the XSLT processor phoxtrot (`PhoxtrotXsltProcessor`), as an alternative to Saxon.
@@ -27,7 +27,7 @@ v11.0.0 - work in progress
 * Much faster conversion of ISO Schematron files with abstract patterns that have many parameters, like EN 16931 and its national CIUS (`SchematronResourceSCH`, Maven goal `convert`, Ant task `schematron-convert`, command line `convert`).
   The abstract pattern expansion (`iso_abstract_expand.xsl`) searched the whole document for the parameters again for every parameter of every attribute and text; it now looks them up once via a key.
   Converting SI-UBL 2.0.3.13 on Saxon takes about 1 second instead of 25 seconds, and all 53 SimplerInvoicing and NLCIUS Schematrons of phive-rules 10 seconds instead of 15 minutes (on phoxtrot: 19 seconds instead of almost 6 minutes).
-  The created XSLT is unchanged.
+  The created XSLT is unchanged, except for the generated IDs of patterns created from an abstract pattern without an `id` (on Saxon they depend on how many documents were created before).
 * Performance of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`):
   * The SVRL of `applySchematronValidationToSVRL` is read by JAXB directly from the transformation output, without building a DOM first (about 8 % faster per validation).
   * A Schematron is compiled outside of the cache lock: different Schematrons compile in parallel and cache hits never wait for a compilation; the same Schematron is still compiled only once.
@@ -81,6 +81,12 @@ v11.0.0 - work in progress
   It offers the functionality of the Maven plugin and the Ant tasks and is distributed as executable JAR `ph-schematron-cli-x.y.z-shaded.jar` with both XSLT processors; Saxon is used unless `--xslt-processor phoxtrot` is given.
   It is also available as Docker image `phelger/schematron` (`linux/amd64` and `linux/arm64`).
   See [[Command line client]].
+
+v10.3.4 - work in progress
+* Much faster conversion of ISO Schematron files with abstract patterns that have many parameters, like EN 16931 and its national CIUS (`SchematronResourceSCH`, Maven goal `convert`).
+  The abstract pattern expansion (`iso_abstract_expand.xsl`) searched the whole document for the parameters again for every parameter of every attribute and text; it now looks them up once via a key.
+  Converting SI-UBL 2.0.3.13 takes 2.4 seconds instead of 3.5 minutes.
+  The created XSLT is unchanged, except for the generated IDs of patterns created from an abstract pattern without an `id` (on Saxon they depend on how many documents were created before).
 
 v10.3.3 - 2026-11-16
 * Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).
