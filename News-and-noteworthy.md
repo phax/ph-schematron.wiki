@@ -1,5 +1,22 @@
 # Releases
 
+v11.1.0 - work in progress
+* **Security: the Docker image of `ph-schematron-cli` disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
+* Fixed: the SVRL of SchXslt2 could not be read (the validation created no SVRL) as soon as an assert failed or a report succeeded in a rule or pattern with an `id`, because the SVRL XML Schema did not know the SchXslt2 extensions.
+  This affected e.g. every invalid document validated with EN 16931 and the engine `schxslt2`.
+  The SVRL XML Schema now accepts all extensions documented in `svrl-schxslt.rnc` of SchXslt2: `ruleId`, `patternId`, `groupId` and `xml:lang` on `svrl:failed-assert` and `svrl:successful-report`, `schematronEdition` on `svrl:schematron-output`, and the elements `svrl:skipped-assert` and `svrl:skipped-report` (assertions below the SchXslt2 parameter `severity-threshold`).
+* Fixed: the SVRL of SchXslt 1 and SchXslt2 could not be read if two rules of one pattern matched the same node, because the element `svrl:suppressed-rule` was missing from the SVRL XML Schema since v10.0.0.
+* Fixed: the SVRL of SchXslt 1 could not be read if the Schematron used `xml:lang` (or another `xml:*` attribute) on the schema, a pattern, a rule, an assertion, a diagnostic, a property or in rich text, or `see`, `icon` or `fpi` on a rule or an assertion, because SchXslt 1 copies these attributes into the SVRL.
+  The SVRL XML Schema now accepts `xml:*` on `svrl:schematron-output`, `svrl:active-pattern`, `svrl:active-group`, `svrl:diagnostic-reference`, `svrl:property-reference`, `svrl:dir`, `svrl:emph` and `svrl:span`, `see`, `icon`, `fpi` and `xml:*` on `svrl:fired-rule`, `svrl:failed-assert` and `svrl:successful-report` (as up to v9.2.0), `id`, `class` and `role` on `svrl:text` and `value` on `svrl:dir`.
+  The JAXB classes have the matching new getters (e.g. `FiredRule.getSee ()`, `FailedAssert.getLang ()`, `Dir.getValue ()`); other `xml:*` attributes are available via `getOtherAttributes ()`.
+* Fixed: `SchematronResourceSCH` (engine `iso-schematron`) created no SVRL if an assertion referenced a property (`properties` attribute), because the ISO Schematron XSLT wrote the experimental, non-standard element `svrl:property`.
+  It now writes the official `svrl:property-reference` (with `role`, `scheme` and the property text), like the other engines.
+* The JAXB classes of the SVRL have the new classes `SuppressedRule`, `SkippedAssert` and `SkippedReport`, which can occur in `SchematronOutputType.getActivePatternOrActiveGroupAndFiredRule ()`.
+  The name of this getter is now fixed in the JAXB binding, so that future changes of the SVRL XML Schema cannot rename it.
+* `ISVRLVisitor`, `ISVRLVoidVisitor` and `ISVRLContextVisitor` have the new default methods `onSuppressedRule`, `onSkippedAssert` and `onSkippedReport`; `SVRLVisitor` no longer fails with these elements.
+* `AbstractSVRLMessage` (and so `SVRLFailedAssert` and `SVRLSuccessfulReport`) has the new methods `getRuleID ()`, `getPatternID ()` and `getGroupID ()`, filled by SchXslt2.
+  The constructor of `AbstractSVRLMessage` has the three new parameters `sRuleID`, `sPatternID` and `sGroupID` (after `sRole`), see [[Migrations]].
+
 v11.0.0 - 2026-11-17
 * Java 21 is now the minimum requirement (previously Java 17).
 * Updated to Saxon-HE 13.1 (previously 12.10).

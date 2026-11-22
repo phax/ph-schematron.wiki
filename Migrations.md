@@ -1,6 +1,18 @@
 This page lists known traps and pit falls when migrating from one version to another.
 It is highly recommended to only perform a step of one major version, and not skip a major version.
 
+## v11.0 &rarr; v11.1
+
+v11.1 accepts the SVRL extensions of SchXslt and SchXslt2 (see [[News and noteworthy]]).
+
+### At a glance
+
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **Own subclasses of `AbstractSVRLMessage`** | The constructor has the new parameters `sRuleID`, `sPatternID` and `sGroupID` (after `sRole`) | **Yes** | Pass `null` if the values are not known |
+| **Own code iterating `SchematronOutputType.getActivePatternOrActiveGroupAndFiredRule ()`** | The list can also contain `SuppressedRule`, `SkippedAssert` and `SkippedReport` (SchXslt and SchXslt2 only) | **Yes, if unknown types are rejected** | Ignore or handle the new types; `SVRLVisitor` and `SVRLHelper` already do |
+| **Own implementations of `ISVRLVisitor`, `ISVRLVoidVisitor`, `ISVRLContextVisitor`** | New default methods `onSuppressedRule`, `onSkippedAssert`, `onSkippedReport` | No | Override them to receive the new elements |
+
 ## v10.x &rarr; v11.0
 
 v11.0 separates the Schematron engine from the XSLT processor that runs it (Saxon or phoxtrot), see [[XSLT processors]].
