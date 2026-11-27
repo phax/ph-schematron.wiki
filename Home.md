@@ -197,6 +197,16 @@ It depends on all engine modules, but not on an XSLT processor.
 </dependency>
 ```
 
+Since v11.1.0 `SchematronXsltCreator` also converts a Schematron to XSLT in memory, with the same code for every engine that creates an XSLT (`iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt`):
+
+```java
+final SchematronEngineSettings aSettings = new SchematronEngineSettings ().setEngine (ESchematronEngine.SCHXSLT2);
+final String sXslt = new SchematronXsltCreator (aSettings, aLogHandler).createXsltString (new ReadableResourceByteArray (aSchBytes),
+                                                                                         null);
+```
+
+`createXsltDocument` returns the DOM `Document` instead.
+
 ### ph-schematron-cli
 
 Since v11.0.0 this module contains the [[Command line client]]. Its executable JAR `ph-schematron-cli-x.y.z-shaded.jar` contains all dependencies.

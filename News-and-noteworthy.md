@@ -19,6 +19,8 @@ v11.1.0 - work in progress
 * `ISVRLVisitor`, `ISVRLVoidVisitor` and `ISVRLContextVisitor` have the new default methods `onSuppressedRule`, `onSkippedAssert` and `onSkippedReport`; `SVRLVisitor` no longer fails with these elements.
 * `AbstractSVRLMessage` (and so `SVRLFailedAssert` and `SVRLSuccessfulReport`) has the new methods `getRuleID ()`, `getPatternID ()` and `getGroupID ()`, filled by SchXslt2.
   The constructor of `AbstractSVRLMessage` has the three new parameters `sRuleID`, `sPatternID` and `sGroupID` (after `sRole`), see [[Migrations]].
+* `SchematronXsltCreator` (`ph-schematron-engine-factory`) has the new methods `createXsltDocument (IReadableResource, ErrorListener)` and `createXsltString (IReadableResource, ErrorListener)` that convert a Schematron to XSLT in memory, independent of the engine (`iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt`), with the XSLT header and the progress messages of the creator, and without touching the file system (e.g. with a `ReadableResourceByteArray`) [#205](https://github.com/phax/ph-schematron/issues/205).
+  `convertFile` and `convert -o -` of the command line client use the same code path; `--show-progress` now also works when writing to the standard output.
 
 v11.0.0 - 2026-11-17
 * Java 21 is now the minimum requirement (previously Java 17).
