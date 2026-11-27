@@ -2,6 +2,9 @@
 
 v11.1.0 - work in progress
 * **Security: the Docker image of `ph-schematron-cli` disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
+* Updated to phoxtrot 0.5.0 (previously 0.4.0).
+  Validating large CII invoices on phoxtrot no longer takes time that grows quadratically with the number of lines: EN 16931 CII with 5,000 lines takes about 0.4 seconds instead of 3 seconds.
+  `function-available` in `use-when` now also finds the location functions registered by ph-schematron (e.g. `phsch:index-by-ns-name`), as on Saxon.
 * Fixed: the SVRL of SchXslt2 could not be read (the validation created no SVRL) as soon as an assert failed or a report succeeded in a rule or pattern with an `id`, because the SVRL XML Schema did not know the SchXslt2 extensions.
   This affected e.g. every invalid document validated with EN 16931 and the engine `schxslt2`.
   The SVRL XML Schema now accepts all extensions documented in `svrl-schxslt.rnc` of SchXslt2: `ruleId`, `patternId`, `groupId` and `xml:lang` on `svrl:failed-assert` and `svrl:successful-report`, `schematronEdition` on `svrl:schematron-output`, and the elements `svrl:skipped-assert` and `svrl:skipped-report` (assertions below the SchXslt2 parameter `severity-threshold`).
