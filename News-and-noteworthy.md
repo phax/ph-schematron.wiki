@@ -107,6 +107,9 @@ v10.3.4 - work in progress
   The abstract pattern expansion (`iso_abstract_expand.xsl`) searched the whole document for the parameters again for every parameter of every attribute and text; it now looks them up once via a key.
   Converting SI-UBL 2.0.3.13 takes 2.4 seconds instead of 3.5 minutes.
   The created XSLT is unchanged, except for the generated IDs of patterns created from an abstract pattern without an `id` (on Saxon they depend on how many documents were created before).
+* `ISchematronIncludeResolver` has the new default method `getResolvedSchematronResource (String, IReadableResource)` that also receives the resource containing the `include`.
+  `DefaultSchematronIncludeResolver` passes it to the custom include resolver, so that relative includes can also be resolved for resources without a URL (e.g. the entries of a ZIP file in memory).
+  `DefaultSchematronIncludeResolver` has the new method `getBaseResource ()`.
 
 v10.3.3 - 2026-11-16
 * Fixed `SVRLHelper.getAsString (Text)` for texts with `<svrl:dir>`, `<svrl:emph>`, `<svrl:span>` or foreign elements: it now contains their text instead of the debug representation of the JAXB object (e.g. `[Emph@0x2c07545f: Clazz=null; Content=present]`).
