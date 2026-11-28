@@ -21,6 +21,12 @@ v11.1.0 - work in progress
   The constructor of `AbstractSVRLMessage` has the three new parameters `sRuleID`, `sPatternID` and `sGroupID` (after `sRole`), see [[Migrations]].
 * `SchematronXsltCreator` (`ph-schematron-engine-factory`) has the new methods `createXsltDocument (IReadableResource, ErrorListener)` and `createXsltString (IReadableResource, ErrorListener)` that convert a Schematron to XSLT in memory, independent of the engine (`iso-schematron`, `schxslt`, `schxslt2`, `pure-xslt`), with the XSLT header and the progress messages of the creator, and without touching the file system (e.g. with a `ReadableResourceByteArray`) [#205](https://github.com/phax/ph-schematron/issues/205).
   `convertFile` and `convert -o -` of the command line client use the same code path; `--show-progress` now also works when writing to the standard output.
+* A DOM document passed to the `Node` based validation methods (e.g. `applySchematronValidationToSVRL (Node, String)`) of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`, `SchematronXSLTValidator`) and of `SchematronResourcePureXslt` is now converted into the tree model of the XSLT processor once per validation (Saxon: TinyTree, phoxtrot: its own tree), instead of navigating the DOM.
+  On Saxon, rules with `//` predicates on large documents no longer take time that grows quadratically with the document size ([phive#42](https://github.com/phax/phive/issues/42)).
+  Added `SchematronXSLTValidator.createSourceForNode (ISchematronXSLTBasedProvider, Node, String)`.
+  A plain `DOMSource` passed to the `Source` based methods still keeps the wrapped DOM on Saxon (e.g. for extension functions that need the original DOM nodes).
+  On Saxon this changes the values of `generate-id()` for such input.
+* `SchematronResourcePureXPath` now always copies a DOM document into a Saxon tree if no custom validation handler is set; with a custom validation handler `copyDomToSaxonTree` still decides.
 
 v11.0.0 - 2026-11-17
 * Java 21 is now the minimum requirement (previously Java 17).
@@ -103,6 +109,18 @@ v11.0.0 - 2026-11-17
   It offers the functionality of the Maven plugin and the Ant tasks and is distributed as executable JAR `ph-schematron-cli-x.y.z-shaded.jar` with both XSLT processors; Saxon is used unless `--xslt-processor phoxtrot` is given.
   It is also available as Docker image `phelger/schematron` (`linux/amd64` and `linux/arm64`).
   See [[Command line client]].
+
+v10.3.5 - 2026-11-28
+* A DOM document passed to the `Node` based validation methods (e.g. `applySchematronValidationToSVRL (Node, String)`) of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`, `SchematronXSLTValidator`) is now validated on Saxon's native tree model, as with a `SaxonDOMSource`, instead of navigating the wrapped DOM.
+  Rules with `//` predicates on large documents no longer take time that grows quadratically with the document size ([phive#42](https://github.com/phax/phive/issues/42)).
+  Added `SchematronXSLTValidator.createSourceForNode (Node, String)`.
+  A plain `DOMSource` passed to the `Source` based methods still keeps the wrapped DOM (e.g. for extension functions that need the original DOM nodes), and so does a node other than a document.
+  This changes the values of `generate-id()` for such input.
+* `SchematronResourcePureXPath` now copies a DOM document passed to the `Node` based methods into a Saxon tree, if no custom validation handler is set (a custom validation handler still receives the original DOM nodes).
+* `SchematronResourcePureXslt` now copies a DOM document passed to the `Node` based methods into a Saxon tree once and uses it as global context item too, so that the global `sch:let`s no longer navigate the wrapped DOM.
+  The global context item is now also set without a base URI.
+* Fixed the pure XPath engine failing with an `IllegalStateException` ("Failed to find Node ... at parent") for a failed assert or a successful report on a non-root element, when the XML to validate was a Saxon tree (e.g. read from a resource without entity resolver).
+  The SVRL locations are now computed with a cache, so that many failures in a long list of siblings no longer count the siblings again.
 
 v10.3.4 - 2026-11-28
 * Much faster conversion of ISO Schematron files with abstract patterns that have many parameters, like EN 16931 and its national CIUS (`SchematronResourceSCH`, Maven goal `convert`).
