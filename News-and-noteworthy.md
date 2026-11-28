@@ -104,7 +104,7 @@ v11.0.0 - 2026-11-17
   It is also available as Docker image `phelger/schematron` (`linux/amd64` and `linux/arm64`).
   See [[Command line client]].
 
-v10.3.4 - work in progress
+v10.3.4 - 2026-11-28
 * Much faster conversion of ISO Schematron files with abstract patterns that have many parameters, like EN 16931 and its national CIUS (`SchematronResourceSCH`, Maven goal `convert`).
   The abstract pattern expansion (`iso_abstract_expand.xsl`) searched the whole document for the parameters again for every parameter of every attribute and text; it now looks them up once via a key.
   Converting SI-UBL 2.0.3.13 takes 2.4 seconds instead of 3.5 minutes.
