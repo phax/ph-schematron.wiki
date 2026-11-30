@@ -40,7 +40,7 @@ Note that by default both failed asserts and successful reports make a document 
 
 The classic way to perform a Schematron validation is to convert the Schematron into an XSLT stylesheet, and to apply this stylesheet to the XML documents to validate.
 The output of this transformation is an SVRL document.
-The engines ISO Schematron (`SchematronResourceSCH`), SchXslt (`SchematronResourceSchXslt_XSLT2`), SchXslt2 (`SchematronResourceSchXslt2`) and Pure XSLT (`SchematronResourcePureXslt`) work this way.
+The engines ISO Schematron (`SchematronResourceSCH`), SchXslt (`SchematronResourceSchXslt_XSLT2` and `SchematronResourceSchXslt_XSLT1`), SchXslt2 (`SchematronResourceSchXslt2`) and Pure XSLT (`SchematronResourcePureXslt`) work this way.
 
 The conversion from Schematron to XSLT is costly, especially for large rule sets.
 The created XSLT can be applied to any number of XML documents, so ph-schematron caches it: a resource compiles its Schematron once, and by default the compiled XSLT is shared between all resources of the same Schematron.

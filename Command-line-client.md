@@ -48,16 +48,14 @@ Files outside the mounted directory are not visible in the container, and the ex
 
 ### Building the image
 
-The `Dockerfile` is in the module `ph-schematron-cli` and copies the shaded JAR from `target/`, so build the module first.
+The `Dockerfile` is in the module `ph-schematron-cli`. It always downloads the shaded JAR of the build argument `VERSION` (required) from the GitHub release - a local build is never used, so that no local files end up in the image.
 The image is published manually with the script `docker/build-all.sh`: set `version` in it to the released version, then run
 
 ```
-mvn install
 cd docker
 ./build-all.sh
 ```
 
-The script fails unless `ph-schematron-cli/target/` contains exactly the shaded JAR of that version.
 It builds both platforms with `docker buildx` and pushes the tags `x.y.z` and `latest`.
 
 ## validate
@@ -73,10 +71,10 @@ Only failed asserts and successful reports with level error or fatal error decid
 | Option | Meaning |
 |--------|---------|
 | `-s`, `--schematron FILE` | The Schematron file (an XSLT file for the engine `xslt`). Required |
-| `-e`, `--engine ID` | `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt2` or `xslt`, with the aliases of the engines. Default `iso-schematron` |
-| `-x`, `--xslt-processor ID` | `saxon` or `phoxtrot`, for the engines `iso-schematron`, `schxslt`, `schxslt2` and `xslt`. Default `saxon` |
+| `-e`, `--engine ID` | `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` or `xslt`, with the aliases of the engines. Default `iso-schematron` |
+| `-x`, `--xslt-processor ID` | `saxon` or `phoxtrot`, for the engines `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` and `xslt`. Default `saxon` |
 | `--phase NAME` | The phase to use. Default: the `defaultPhase` of the Schematron |
-| `--language CODE` | The language code of the engines `iso-schematron`, `schxslt` and `schxslt2` (cs, de, en, fr, nl) |
+| `--language CODE` | The language code of the engines `iso-schematron`, `schxslt`, `schxslt-xslt1` and `schxslt2` (cs, de, en, fr, nl) |
 | `-P`, `--param NAME=VALUE` | A custom XSLT parameter, e.g. `-P allow-foreign=true`. Repeatable |
 | `--force-cache-result` | Force the caching of the SCH to XSLT conversion |
 | `--lenient` | Accept deprecated Schematron namespace URIs (engine `pure-xpath` only) |
@@ -101,7 +99,7 @@ The arguments are Schematron files or directories; in directories all files matc
 The XSLT files are written to the directory given with `-o` / `--out`, with the relative path of the Schematron file.
 `-o -` writes the XSLT of a single Schematron file to the standard output.
 
-The engine options `-e`, `-x`, `--phase`, `--language`, `-P` and `--force-cache-result` are the same as for `validate`; the engine must be `iso-schematron`, `schxslt`, `schxslt2` or `pure-xslt`.
+The engine options `-e`, `-x`, `--phase`, `--language`, `-P` and `--force-cache-result` are the same as for `validate`; the engine must be `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` or `pure-xslt`.
 
 | Option | Meaning |
 |--------|---------|

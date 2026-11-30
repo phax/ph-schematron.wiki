@@ -6,6 +6,7 @@ The XSLT based engines of ph-schematron run on a selectable XSLT processor:
 | ---------------------------- | ------------- | ----- | -------- |
 | `iso-schematron` | `SchematronResourceSCH` | yes | yes |
 | `schxslt` | `SchematronResourceSchXslt_XSLT2` | yes | yes |
+| `schxslt-xslt1` | `SchematronResourceSchXslt_XSLT1` | yes | yes |
 | `schxslt2` | `SchematronResourceSchXslt2` | yes | yes |
 | `xslt` | `SchematronResourceXSLT` | yes | yes |
 | `pure-xslt` | `SchematronResourcePureXslt` | yes | no |

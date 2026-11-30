@@ -1,6 +1,11 @@
 # Releases
 
 v11.1.0 - work in progress
+* The Docker image `phelger/schematron` is only built from the shaded JAR of the GitHub release (build argument `VERSION`), never from the local `target/`
+* Added the engine `schxslt-xslt1` (alias `schxslt1-xslt1`, `ESchematronEngine.SCHXSLT1_XSLT1`) to `ph-schematron-schxslt`: SchXslt 1 for Schematrons with the query binding `xslt` or without a query binding, that creates an XSLT 1.0.
+  It consists of `SchematronResourceSchXslt_XSLT1`, `SchematronSchXslt_XSLT1Config`, `SchematronSchXslt_XSLT1Cache` and `SchematronProviderXSLTFromSchXslt_XSLT1` in the package `com.helger.schematron.schxslt.xslt1`, and runs on Saxon and phoxtrot.
+  Schematrons with another query binding (e.g. `xslt2`) are rejected; for them keep using `schxslt` (`SchematronResourceSchXslt_XSLT2`).
+  The engine is also available in the Maven plugin, the Ant tasks and the command line client.
 * Forward-port from v10.3.4: `ISchematronIncludeResolver` has the new default method `getResolvedSchematronResource (String, IReadableResource)` that also receives the resource containing the `include` [#207](https://github.com/phax/ph-schematron/issues/207).
   `DefaultSchematronIncludeResolver` passes it to the custom include resolver, so that relative includes can also be resolved for resources without a URL (e.g. the entries of a ZIP file in memory).
 * Fixed: `SchematronResourceSchXslt2` (engine `schxslt2`) ignored the selected phase, because the SchXslt2 transpiler expects the parameter `{http://dmaus.name/ns/2023/schxslt}phase` and not `phase`. Added `SchematronProviderXSLTFromSchXslt2.PARAMETER_PHASE`.

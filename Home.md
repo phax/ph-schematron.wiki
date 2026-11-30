@@ -15,6 +15,7 @@ The following table shows the different Schematron implementations supported by 
 | ------------------------- | ------------------- | ------ | ------------- | -------------- | ------- |
 | ISO Schematron | SCH  | ph-schematron-isosch   | `SchematronResourceSCH`           | Saxon or phoxtrot | The SCH is converted to XSLT with the ISO Schematron XSLTs on first use; the result is cached |
 | SchXslt        | SCH  | ph-schematron-schxslt  | `SchematronResourceSchXslt_XSLT2` | Saxon or phoxtrot | The SCH is converted to XSLT with SchXslt 1 on first use; the result is cached |
+| SchXslt (XSLT 1) | SCH | ph-schematron-schxslt | `SchematronResourceSchXslt_XSLT1` | Saxon or phoxtrot | Since v11.1.0. The SCH with the `xslt` query binding (or none) is converted to XSLT 1.0 with SchXslt 1 on first use; the result is cached |
 | SchXslt2       | SCH  | ph-schematron-schxslt2 | `SchematronResourceSchXslt2`      | Saxon or phoxtrot | The SCH is converted to XSLT with SchXslt 2 on first use; the result is cached |
 | Prebuilt XSLT  | XSLT | ph-schematron-xslt     | `SchematronResourceXSLT`          | Saxon or phoxtrot | Applies an XSLT that was created before (e.g. at build time) - no conversion at runtime |
 | Pure XPath     | SCH  | ph-schematron-pure     | `SchematronResourcePureXPath`     | - (uses Saxon XPath) | Java implementation, limited to XPath expressions. Can *not* handle XSLT content. `SchematronResourcePure` is its deprecated pre-v10 name |
@@ -99,6 +100,10 @@ The dependency for `ph-schematron-xslt` looks like this, replacing `x.y.z` with 
 
 This module uses the XSLTs provided by the https://github.com/schxslt/schxslt project.
 This module was added for the v6 major release and might need additional tweeking, especially in the direction of parameters and configurability.
+
+It contains two engines:
+* `SchematronResourceSchXslt_XSLT2` (engine `schxslt`) for Schematrons with the query binding `xslt2` or `xslt3` - the created XSLT is an XSLT 2.0 or 3.0.
+* `SchematronResourceSchXslt_XSLT1` (engine `schxslt-xslt1`, since v11.1.0) for Schematrons with the query binding `xslt` or without a query binding - the created XSLT is an XSLT 1.0, that both XSLT processors run in backwards compatible mode. Other query bindings are rejected.
 
 The dependency for `ph-schematron-schxslt` looks like this, replacing `x.y.z` with the latest version number:
 

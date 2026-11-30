@@ -47,14 +47,15 @@ The `schematron` element allows for the following attributes:
     * `pure-xslt` (alias `pure-saxon`) - the pure-Java engine that generates an XSLT 3.0 stylesheet and runs it via Saxon. Added in v10.0.0.
     * `iso-schematron` (aliases `iso`, `isoschematron`, `schematron`, `sch`) - the SCH file is converted to XSLT via the ISO Schematron stylesheet chain and applied from there. **This is the default.**
     * `schxslt` (aliases `schxslt1`, `schxslt-xslt2`) - the SchXslt v1 engine (XSLT 2). Added to the Ant task in v10.0.0.
+    * `schxslt-xslt1` (alias `schxslt1-xslt1`) - the SchXslt v1 engine (XSLT 1) for Schematrons with the query binding `xslt` or without a query binding. Added in v11.1.0.
     * `schxslt2` - the SchXslt v2 engine (XSLT 3). Added to the Ant task in v10.0.0.
     * `xslt` - apply a pre-built XSLT file directly.
     
     All engine ids that existed before v10 (`pure`, `schematron`, `sch`, `xslt`) continue to work as aliases, so existing build scripts need no change. Note: prior to v10.0.0 the Ant task only supported `pure`, `schematron` and `xslt`.
-  * `String` **xsltProcessor** (since v11.0.0) - The XSLT processor for the engines `iso-schematron`, `schxslt`, `schxslt2` and `xslt`: `saxon` or `phoxtrot` (see [[XSLT processors]]). If not set, the only XSLT processor on the class path is used; with both on the class path it must be set.
+  * `String` **xsltProcessor** (since v11.0.0) - The XSLT processor for the engines `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` and `xslt`: `saxon` or `phoxtrot` (see [[XSLT processors]]). If not set, the only XSLT processor on the class path is used; with both on the class path it must be set.
   * `File` **svrlDirectory** - An optional directory where the SVRL files should be written to.
   * `String` **phaseName** - The optional Schematron phase to be used. Available for all engines except `xslt` (for a pre-built `xslt` the phase was already fixed when the XSLT was created).
-  * `String` **languageCode** - The optional language code to be used. Only used by the XSLT-generating engines `iso-schematron`, `schxslt` and `schxslt2`. It has no effect for the `pure-xpath` / `pure-xslt` engines or for a pre-built `xslt` (there it was defined when the XSLT was created). Default is English (en). Supported language codes are: cs, de, en, fr, nl.
+  * `String` **languageCode** - The optional language code to be used. Only used by the XSLT-generating engines `iso-schematron`, `schxslt`, `schxslt-xslt1` and `schxslt2`. It has no effect for the `pure-xpath` / `pure-xslt` engines or for a pre-built `xslt` (there it was defined when the XSLT was created). Default is English (en). Supported language codes are: cs, de, en, fr, nl.
   * `boolean` **expectSuccess** - `true` to expect successful validation, `false` to expect validation errors. If the expectation is incorrect, the build will fail.
   * `boolean` **failOnError** (since v5.0.0) - `true` to break the build if an error occurred, `false` to continue with the following tasks on error. The default value is `true`.
   * `boolean` **failOnValidationError** (since v5.0.11) - `true` to break the build, if any Schematron error is reported, also with `expectSuccess="false"` and independent of `failOnError`. The default value is `false`.
@@ -76,7 +77,7 @@ The following child elements are allowed:
     * Since v11.0.0 the roles apply to this task only; the global error level determinator of `SVRLHelper` is no longer changed.
 * `<parameter>` (since v5.0.6)
     * The usage of the element is optional.
-    * The element is only interpreted for the XSLT-based engines: `iso-schematron` (`sch`), `schxslt`, `schxslt2` and `xslt`. It is ignored by the `pure-xpath` / `pure-xslt` engines.
+    * The element is only interpreted for the XSLT-based engines: `iso-schematron` (`sch`), `schxslt`, `schxslt-xslt1`, `schxslt2` and `xslt`. It is ignored by the `pure-xpath` / `pure-xslt` engines.
     * The attribute 'name' defines the custom attribute name.
     * The attribute 'value' defines the custom attribute value. If the value is omitted, an empty String is passed instead. 
   
@@ -174,10 +175,10 @@ The `schematron-convert` element allows for the following attributes:
   * `File` **xsltDirectory** - The directory where the XSLT files are written, with the relative path of the Schematron file. This parameter is required.
   * `String` **xsltExtension** - The file extension of the created XSLT files. Default is `.xslt`.
   * `boolean` **overwriteWithoutQuestion** - `false` to leave existing XSLT files untouched. Default is `true`.
-  * `String` **schematronEngine** - The engine that creates the XSLT: `iso-schematron`, `schxslt`, `schxslt2` or `pure-xslt` (with the aliases of the engines). Default is `iso-schematron`.
-  * `String` **xsltProcessor** - The XSLT processor for the engines `iso-schematron`, `schxslt` and `schxslt2`: `saxon` or `phoxtrot` (see [[XSLT processors]]). If not set, the only XSLT processor on the class path is used.
+  * `String` **schematronEngine** - The engine that creates the XSLT: `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` or `pure-xslt` (with the aliases of the engines). Default is `iso-schematron`.
+  * `String` **xsltProcessor** - The XSLT processor for the engines `iso-schematron`, `schxslt`, `schxslt-xslt1` and `schxslt2`: `saxon` or `phoxtrot` (see [[XSLT processors]]). If not set, the only XSLT processor on the class path is used.
   * `String` **phaseName** - The optional Schematron phase to be used. By default the `defaultPhase` attribute of the Schematron is used.
-  * `String` **languageCode** - The optional language code to be used. Only used by the engines `iso-schematron`, `schxslt` and `schxslt2`. Supported language codes are: cs, de, en, fr, nl.
+  * `String` **languageCode** - The optional language code to be used. Only used by the engines `iso-schematron`, `schxslt`, `schxslt-xslt1` and `schxslt2`. Supported language codes are: cs, de, en, fr, nl.
   * `boolean` **forceCacheResult** - `true` to force the caching of the SCH to XSLT conversion. Default is `false`.
   * `String` **xsltHeader** - An optional header text that is added to all created XSLT files as an XML comment. It can be multiline.
   * `boolean` **showProgress** - `true` to log a message every 5 seconds while a conversion takes longer. Default is `true`.
