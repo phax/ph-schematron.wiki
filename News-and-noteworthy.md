@@ -1,6 +1,7 @@
 # Releases
 
 v11.1.0 - work in progress
+* Fixed: `SchematronResourceSchXslt2` (engine `schxslt2`) ignored the selected phase, because the SchXslt2 transpiler expects the parameter `{http://dmaus.name/ns/2023/schxslt}phase` and not `phase`. Added `SchematronProviderXSLTFromSchXslt2.PARAMETER_PHASE`.
 * **Security: the Docker image of `ph-schematron-cli` disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
 * Updated to phoxtrot 0.5.0 (previously 0.4.0).
   Validating large CII invoices on phoxtrot no longer takes time that grows quadratically with the number of lines: EN 16931 CII with 5,000 lines takes about 0.4 seconds instead of 3 seconds.
@@ -109,6 +110,14 @@ v11.0.0 - 2026-11-17
   It offers the functionality of the Maven plugin and the Ant tasks and is distributed as executable JAR `ph-schematron-cli-x.y.z-shaded.jar` with both XSLT processors; Saxon is used unless `--xslt-processor phoxtrot` is given.
   It is also available as Docker image `phelger/schematron` (`linux/amd64` and `linux/arm64`).
   See [[Command line client]].
+
+v10.3.6 - work in progress
+* Fixed: `SchematronResourceSchXslt2` (engine `schxslt2`) ignored the selected phase, because the SchXslt2 transpiler expects the parameter `{http://dmaus.name/ns/2023/schxslt}phase` and not `phase`.
+  Added `SchematronProviderXSLTFromSchXslt2.PARAMETER_PHASE`.
+* Resources of the engines `iso-schematron`, `schxslt` and `schxslt2` with XSLT parameters are now cached, if all parameter values are `null`, strings, booleans, characters or numbers; the parameters are part of the cache key (backport from v11.0.0).
+  Previously such a resource was compiled again for every validation, unless `forceCacheResult (true)` was set.
+  With `forceCacheResult (true)` the parameters are still not part of the cache key.
+  Added `SchematronCacheKeyHelper`.
 
 v10.3.5 - 2026-11-28
 * A DOM document passed to the `Node` based validation methods (e.g. `applySchematronValidationToSVRL (Node, String)`) of the XSLT based engines (`SchematronResourceSCH`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`, `SchematronResourceXSLT`, `SchematronXSLTValidator`) is now validated on Saxon's native tree model, as with a `SaxonDOMSource`, instead of navigating the wrapped DOM.
