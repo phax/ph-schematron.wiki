@@ -122,7 +122,7 @@ v11.0.0 - 2026-11-17
   It is also available as Docker image `phelger/schematron` (`linux/amd64` and `linux/arm64`).
   See [[Command line client]].
 
-v10.3.6 - work in progress
+v10.3.6 - 2026-12-01
 * Fixed: `SchematronResourceSchXslt2` (engine `schxslt2`) ignored the selected phase, because the SchXslt2 transpiler expects the parameter `{http://dmaus.name/ns/2023/schxslt}phase` and not `phase`.
   Added `SchematronProviderXSLTFromSchXslt2.PARAMETER_PHASE`.
 * Resources of the engines `iso-schematron`, `schxslt` and `schxslt2` with XSLT parameters are now cached, if all parameter values are `null`, strings, booleans, characters or numbers; the parameters are part of the cache key (backport from v11.0.0).
