@@ -1,6 +1,10 @@
 # Releases
 
 v11.1.0 - work in progress
+* The Docker image contains an AOT cache of JDK 25, created by a training run when the image is built, so that every run starts considerably faster
+* Fixed the Docker image for a non-root user (`--user`): the folder of the JAR was not accessible
+* The Docker image sets `-Djava.security.egd=file:/dev/urandom`, `-XX:MinRAMPercentage=50 -XX:MaxRAMPercentage=80` (the heap follows a memory limit of the container) and the label `org.opencontainers.image.version`
+* **Security: the Docker image `phelger/schematron` now blocks the 16 compromised eMudhra intermediate CA certificates.**
 * The Docker image `phelger/schematron` is only built from the shaded JAR of the GitHub release (build argument `VERSION`), never from the local `target/`
 * Added the engine `schxslt-xslt1` (alias `schxslt1-xslt1`, `ESchematronEngine.SCHXSLT1_XSLT1`) to `ph-schematron-schxslt`: SchXslt 1 for Schematrons with the query binding `xslt` or without a query binding, that creates an XSLT 1.0.
   It consists of `SchematronResourceSchXslt_XSLT1`, `SchematronSchXslt_XSLT1Config`, `SchematronSchXslt_XSLT1Cache` and `SchematronProviderXSLTFromSchXslt_XSLT1` in the package `com.helger.schematron.schxslt.xslt1`, and runs on Saxon and phoxtrot.

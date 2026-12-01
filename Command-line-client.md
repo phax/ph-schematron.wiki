@@ -49,14 +49,15 @@ Files outside the mounted directory are not visible in the container, and the ex
 ### Building the image
 
 The `Dockerfile` is in the module `ph-schematron-cli`. It always downloads the shaded JAR of the build argument `VERSION` (required) from the GitHub release - a local build is never used, so that no local files end up in the image.
-The image is published manually with the script `docker/build-all.sh`: set `version` in it to the released version, then run
+The image is published manually with the script `docker/build-all.sh`. It takes the released version as optional parameter; without it, the version set in the script is used:
 
 ```
 cd docker
-./build-all.sh
+./build-all.sh [version]
 ```
 
 It builds both platforms with `docker buildx` and pushes the tags `x.y.z` and `latest`.
+The image contains an AOT cache of JDK 25 (classes loaded and linked ahead of time), created when the image is built by a training run (a Schematron validation with test files of the release) - every run starts considerably faster.
 
 ## validate
 
