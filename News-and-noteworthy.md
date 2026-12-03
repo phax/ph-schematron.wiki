@@ -1,6 +1,11 @@
 # Releases
 
 v11.1.0 - work in progress
+* The XSLT based engines (`SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT1`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) and `SchematronResourcePureXslt` have the new builder option `clock (Clock)`: the clock gives the value of `current-dateTime()`, `current-date()` and `current-time()` of each validation, and the offset of its time zone is the implicit time zone, which applies to all dates and times without a time zone ([phive#44](https://github.com/phax/phive/issues/44)).
+  Rules like BR-KSA-04 of ZATCA (`xs:date(cbc:IssueDate) <= current-date()`) can so be evaluated in the time zone of the rules (e.g. `Clock.system (ZoneId.of ("Asia/Riyadh"))`) instead of the one of the machine, or at a fixed point in time with `Clock.fixed (...)`.
+  It is a setting of the execution and does not affect the compiled XSLT or the cache.
+  Works on Saxon and phoxtrot via the new method `ISchematronXsltProcessor.setCurrentDateTime (Transformer, OffsetDateTime)`; `SchematronXSLTValidator` has new overloads of `applyValidation` and `applyToSVRL` with a `Clock`.
+  Not available for the pure XPath engine (`SchematronResourcePureXPath`).
 * The Docker image contains an AOT cache of JDK 25, created by a training run when the image is built, so that every run starts considerably faster
 * Fixed the Docker image for a non-root user (`--user`): the folder of the JAR was not accessible
 * The Docker image sets `-Djava.security.egd=file:/dev/urandom`, `-XX:MinRAMPercentage=50 -XX:MaxRAMPercentage=80` (the heap follows a memory limit of the container) and the label `org.opencontainers.image.version`
