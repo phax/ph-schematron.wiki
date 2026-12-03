@@ -1,5 +1,9 @@
 # Releases
 
+v11.1.1 - work in progress
+* Added the general XSLT version `EXsltVersion` (`ph-schematron-api`), the version of an XSLT stylesheet independent of the engine and the XSLT processor.
+  `EPureXsltVersion` maps to it via `getXsltVersion ()` and `getFromXsltVersion (EXsltVersion)`; it will be replaced by `EXsltVersion` in the next major version
+
 v11.1.0 - 2026-12-03
 * The XSLT based engines (`SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT1`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) and `SchematronResourcePureXslt` have the new builder option `clock (Clock)`: the clock gives the value of `current-dateTime()`, `current-date()` and `current-time()` of each validation, and the offset of its time zone is the implicit time zone, which applies to all dates and times without a time zone ([phive#44](https://github.com/phax/phive/issues/44)).
   Rules like BR-KSA-04 of ZATCA (`xs:date(cbc:IssueDate) <= current-date()`) can so be evaluated in the time zone of the rules (e.g. `Clock.system (ZoneId.of ("Asia/Riyadh"))`) instead of the one of the machine, or at a fixed point in time with `Clock.fixed (...)`.
