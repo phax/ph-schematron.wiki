@@ -3,6 +3,13 @@
 v11.1.1 - work in progress
 * Added the general XSLT version `EXsltVersion` (`ph-schematron-api`), the version of an XSLT stylesheet independent of the engine and the XSLT processor.
   `EPureXsltVersion` maps to it via `getXsltVersion ()` and `getFromXsltVersion (EXsltVersion)`; it will be replaced by `EXsltVersion` in the next major version
+* Deprecated `EPureXsltVersion` for removal: the pure XSLT API takes `EXsltVersion` instead (`EXsltVersion.DEFAULT` is XSLT 3.0).
+  `SchematronResourcePureXslt.Builder`, `SchematronPureXsltConfig.Builder`, `SchematronToXsltConverter.setXsltVersion` and `PureXsltStylesheetGenerator.generate` have new overloads with `EXsltVersion`, `SchematronResourcePureXslt` and `SchematronPureXsltConfig` the new method `getGeneralXsltVersion ()`.
+  The variants with `EPureXsltVersion` are deprecated; `getXsltVersion ()` will return `EXsltVersion` in the next major version
+* `SchematronResourceXSLT.Builder` and `SchematronXSLTConfig.Builder` have the new option `xsltVersion (EXsltVersion)` with the XSLT version a prebuilt stylesheet is expected to have (default: no check).
+  If set, the stylesheet must declare this or a lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards compatible behaviour) and the XSLT processor must support this version; otherwise the stylesheet is not compiled and the error is reported to the error listener.
+  The version is part of the cache key. The declared version can be read with the new class `XsltStylesheetVersionHelper`
+* `ISchematronXsltProcessor` has the new default methods `getMaxSupportedXsltVersion ()` (XSLT 3.0 for Saxon and phoxtrot) and `isXsltVersionSupported (EXsltVersion)`
 
 v11.1.0 - 2026-12-03
 * The XSLT based engines (`SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT1`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) and `SchematronResourcePureXslt` have the new builder option `clock (Clock)`: the clock gives the value of `current-dateTime()`, `current-date()` and `current-time()` of each validation, and the offset of its time zone is the implicit time zone, which applies to all dates and times without a time zone ([phive#44](https://github.com/phax/phive/issues/44)).
