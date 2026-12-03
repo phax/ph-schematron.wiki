@@ -21,6 +21,9 @@ The XSLT based engines of ph-schematron run on a selectable XSLT processor:
 | [Saxon HE](https://www.saxonica.com/) | `saxon` | `ph-schematron-saxon` | The reference. Saxon-HE 13.1 |
 | phoxtrot | `phoxtrot` | `ph-schematron-phoxtrot` | A Java XPath 3.1 / XSLT 3.0 processor without Saxon |
 
+Both processors support XSLT 1.0, 2.0 and 3.0 (`ISchematronXsltProcessor.getMaxSupportedXsltVersion ()` is XSLT 3.0); XSLT 1.0 stylesheets run with the backwards compatible behaviour.
+For a prebuilt XSLT, the expected version can be set with `SchematronResourceXSLT.Builder.xsltVersion (EXsltVersion)` (since v11.1.1): the stylesheet must then declare this or a lower version, and the processor must support it.
+
 The engine modules (`ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`, `ph-schematron-xslt`) depend on no processor.
 Add exactly one of the processor modules as dependency, replacing `x.y.z` with the latest version number:
 
