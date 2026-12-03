@@ -1,6 +1,6 @@
 # Releases
 
-v11.1.0 - work in progress
+v11.1.0 - 2026-12-03
 * The XSLT based engines (`SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT1`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) and `SchematronResourcePureXslt` have the new builder option `clock (Clock)`: the clock gives the value of `current-dateTime()`, `current-date()` and `current-time()` of each validation, and the offset of its time zone is the implicit time zone, which applies to all dates and times without a time zone ([phive#44](https://github.com/phax/phive/issues/44)).
   Rules like BR-KSA-04 of ZATCA (`xs:date(cbc:IssueDate) <= current-date()`) can so be evaluated in the time zone of the rules (e.g. `Clock.system (ZoneId.of ("Asia/Riyadh"))`) instead of the one of the machine, or at a fixed point in time with `Clock.fixed (...)`.
   It is a setting of the execution and does not affect the compiled XSLT or the cache.
@@ -17,7 +17,8 @@ v11.1.0 - work in progress
   The engine is also available in the Maven plugin, the Ant tasks and the command line client.
 * Forward-port from v10.3.4: `ISchematronIncludeResolver` has the new default method `getResolvedSchematronResource (String, IReadableResource)` that also receives the resource containing the `include` [#207](https://github.com/phax/ph-schematron/issues/207).
   `DefaultSchematronIncludeResolver` passes it to the custom include resolver, so that relative includes can also be resolved for resources without a URL (e.g. the entries of a ZIP file in memory).
-* Fixed: `SchematronResourceSchXslt2` (engine `schxslt2`) ignored the selected phase, because the SchXslt2 transpiler expects the parameter `{http://dmaus.name/ns/2023/schxslt}phase` and not `phase`. Added `SchematronProviderXSLTFromSchXslt2.PARAMETER_PHASE`.
+* Fixed: `SchematronResourceSchXslt2` (engine `schxslt2`) ignored the selected phase, because the SchXslt2 transpiler expects the parameter `{http://dmaus.name/ns/2023/schxslt}phase` and not `phase`.
+  Added `SchematronProviderXSLTFromSchXslt2.PARAMETER_PHASE`.
 * **Security: the Docker image of `ph-schematron-cli` disables the HotSpot Base64 intrinsic (`-XX:-UseBASE64Intrinsics`) as mitigation for CVE-2026-114938 ("Java2Shell").**
 * Updated to phoxtrot 0.5.0 (previously 0.4.0).
   Validating large CII invoices on phoxtrot no longer takes time that grows quadratically with the number of lines: EN 16931 CII with 5,000 lines takes about 0.4 seconds instead of 3 seconds.
