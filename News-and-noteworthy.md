@@ -1,6 +1,6 @@
 # Releases
 
-v11.2.0 - work in progress
+v11.2.0 - 2026-12-04
 * Added the general XSLT version `EXsltVersion` (`ph-schematron-api`), the version of an XSLT stylesheet independent of the engine and the XSLT processor.
   `EPureXsltVersion` maps to it via `getXsltVersion ()` and `getFromXsltVersion (EXsltVersion)`; it will be replaced by `EXsltVersion` in the next major version.
   `EXsltVersion.getFromDeclaredVersionOrNull (String)` reads a version as declared in a stylesheet as decimal number, so that e.g. `2`, `2.0` and `2.00` are the same
@@ -9,7 +9,9 @@ v11.2.0 - work in progress
   The variants with `EPureXsltVersion` are deprecated; `getXsltVersion ()` will return `EXsltVersion` in the next major version
 * `SchematronResourceXSLT.Builder` and `SchematronXSLTConfig.Builder` have the new option `xsltVersion (EXsltVersion)` with the XSLT version a prebuilt stylesheet is expected to have (default: no check).
   If set, the stylesheet must declare this or a lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards compatible behaviour) and the XSLT processor must support this version; otherwise the stylesheet is not compiled and the error is reported to the error listener.
-  The version is part of the cache key. The declared version can be read with the new class `XsltStylesheetVersionHelper` (`ph-schematron-api`), also of an XSLT 3.0 package (`xsl:package`)
+  The version is part of the cache key.
+  The declared version can be read with the new class `XsltStylesheetVersionHelper` (`ph-schematron-api`), also of an XSLT 3.0 package (`xsl:package`).
+  An `xsl:package` counts as XSLT 3.0 even if it declares a lower version, because packages were introduced in XSLT 3.0
 * `ISchematronXsltProcessor` has the new default methods `getMaxSupportedXsltVersion ()` (XSLT 3.0 for Saxon and phoxtrot) and `isXsltVersionSupported (EXsltVersion)`
 * All XSLT creating engines (`iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2`) check that the XSLT processor supports the XSLT version of the created stylesheet before compiling it, and `pure-xslt` checks the version of the stylesheet to generate.
   A failed check is reported to the error listener (resp. the error handler of `pure-xslt`) and leaves the Schematron invalid, instead of failing later with an unclear compile error
@@ -493,22 +495,30 @@ v8.0.5 - 2024-12-18
 v8.0.4 - 2024-12-05
 * Updated to SchXslt 1.10.1
 * The XSLT binding will emit the attribute `documents` for SVRL element `active-pattern` parallel to the previous `document` to ensure ISO 2016 compliance.
-* (pure) Fixed a concurrency issue with XPath variables in multi-threaded environments. See [#182](https://github.com/phax/ph-schematron/issues/182) and [#183](https://github.com/phax/ph-schematron/pull/183) - thx @bertrand-lorentz
+* (pure) Fixed a concurrency issue with XPath variables in multi-threaded environments.
+  See [#182](https://github.com/phax/ph-schematron/issues/182) and [#183](https://github.com/phax/ph-schematron/pull/183) - thx @bertrand-lorentz
 
 v8.0.3 - 2024-08-23
-* Provided the possibility to customize the created `TransformerFactory` used for XSLT transformations. See [#176](https://github.com/phax/ph-schematron/issues/176) - thx @SvenHaul
-* (pure) Fixed variable evaluation order. See [#177](https://github.com/phax/ph-schematron/issues/177) and [PR #178](https://github.com/phax/ph-schematron/pull/178) - thx @bertrand-lorentz
+* Provided the possibility to customize the created `TransformerFactory` used for XSLT transformations.
+  See [#176](https://github.com/phax/ph-schematron/issues/176) - thx @SvenHaul
+* (pure) Fixed variable evaluation order.
+  See [#177](https://github.com/phax/ph-schematron/issues/177) and [PR #178](https://github.com/phax/ph-schematron/pull/178) - thx @bertrand-lorentz
 
 v8.0.2 - 2024-07-29
 * Updated to SchXslt 1.10
-* (pure) Improved the type auto detection for "for loop expressions". See [#173](https://github.com/phax/ph-schematron/issues/173) - thx @bertrand-lorentz
-* (pure) Improved the type auto detection for "filter expressions". See [#175](https://github.com/phax/ph-schematron/issues/175) - thx @bertrand-lorentz
+* (pure) Improved the type auto detection for "for loop expressions".
+  See [#173](https://github.com/phax/ph-schematron/issues/173) - thx @bertrand-lorentz
+* (pure) Improved the type auto detection for "filter expressions".
+  See [#175](https://github.com/phax/ph-schematron/issues/175) - thx @bertrand-lorentz
 
 v8.0.1 - 2024-07-17
 * Updated to Saxon 12.5
-* The default SVRL to error level mapper changed `caution` from `WARNING` to `INFORMATION` according to [official sources](https://schematron.com/document/141.html). See [#168](https://github.com/phax/ph-schematron/issues/168) - thx @costas80
-* Improved the error handling in "pure" mode, in case a test expression does not evaluate properly. See [#171](https://github.com/phax/ph-schematron/issues/171) - thx @gediminasre
-* Improved the type detection of test expressions in "pure" mode if Saxon is used as the XSLT engine. See [#170](https://github.com/phax/ph-schematron/issues/170) - thx @bertrand-lorentz
+* The default SVRL to error level mapper changed `caution` from `WARNING` to `INFORMATION` according to [official sources](https://schematron.com/document/141.html).
+  See [#168](https://github.com/phax/ph-schematron/issues/168) - thx @costas80
+* Improved the error handling in "pure" mode, in case a test expression does not evaluate properly.
+  See [#171](https://github.com/phax/ph-schematron/issues/171) - thx @gediminasre
+* Improved the type detection of test expressions in "pure" mode if Saxon is used as the XSLT engine.
+  See [#170](https://github.com/phax/ph-schematron/issues/170) - thx @bertrand-lorentz
 
 v8.0.0 - 2024-03-09
 * Updated to Saxon 12.4
@@ -522,12 +532,15 @@ v8.0.0 - 2024-03-09
 * Renamed methods `ISchematronXSLTBasedResource.(get|set)XSLTValidator` to `(get|set)OutputValidityDeterminator`
 * Added new `SchematronDebug` debug log methods
 * Removed the experimental parallel validation in `PSXPathBoundSchema`
-* Removed the constructors of `SchematronResourcePure` with a `boolean bLenient` parameter. Use the version without it and call `setLenient(boolean)` instead
-* Honoring the `@subject` attribute in the Pure implementation. See [#133](https://github.com/phax/ph-schematron/issues/133) - thx @ericlop 
+* Removed the constructors of `SchematronResourcePure` with a `boolean bLenient` parameter.
+  Use the version without it and call `setLenient(boolean)` instead
+* Honoring the `@subject` attribute in the Pure implementation.
+  See [#133](https://github.com/phax/ph-schematron/issues/133) - thx @ericlop 
 
 v7.1.3 - 2023-12-06
 * Updated to Saxon 11.6
-* Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal. See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
+* Added a new parameter `ignoreWarnings` to the Maven plugin `validate` goal.
+  See [#159](https://github.com/phax/ph-schematron/issues/159) - thx @IacopoArduini-gmail
 
 v7.1.2 - 2023-07-31
 * Updated to ph-commons 11.1
@@ -541,13 +554,15 @@ v7.1.0 - 2023-02-21
 * Updated to Saxon HE 12.0 - there seem to be backward incompatible changes
 * Updated to ANT 1.10.13
 * Updated to SchXslt 1.9.5
-* Fixed an error with pattern local variable resolution in "pure" implementation. See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
+* Fixed an error with pattern local variable resolution in "pure" implementation.
+  See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
 * Added a check in "pure" implementation, that Pattern ID must follow the XML NCName convention
 
 v7.0.1 - 2023-02-22
 * Updated to ANT 1.10.13
 * Updated to SchXslt 1.9.5
-* Fixed an error with pattern local variable resolution in "pure" implementation. See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
+* Fixed an error with pattern local variable resolution in "pure" implementation.
+  See [#142](https://github.com/phax/ph-schematron/issues/142) - thx @bertrand-lorentz
 * Added a check in "pure" implementation, that Pattern ID must follow the XML NCName convention
 
 v7.0.0 - 2023-01-08
@@ -560,7 +575,8 @@ v7.0.0 - 2023-01-08
 v6.3.4 - 2022-11-17
 * Updated to SchXslt 1.9.4
 * Updated to ph-commons 10.2.2
-* Fixed an error in the SVRL location - no XPath compliant paths are created. See also https://github.com/phax/ph-commons/issues/31 
+* Fixed an error in the SVRL location - no XPath compliant paths are created.
+  See also https://github.com/phax/ph-commons/issues/31 
 
 v6.3.3 - 2022-08-17
 * Updated to Saxon 11.4 (which updates XMLResolver to 4.4 which updates to Apache Http Client 5.x)
@@ -583,26 +599,32 @@ v6.3.0 - 2022-03-08
 v6.2.8 - 2021-12-29
 * Updated to SchXslt 1.8.5
 * Deprecated `SchematronHelper.applySchematron` in favour of the native methods
-* The Maven plugin prints a progress report, if the execution takes longer than 5 seconds. This can be enabled/disabled with the new parameter `showProgress`.
-* The `diagnostic-reference` elements in the Pure implementation now copy the rich attributes. See [#126](https://github.com/phax/ph-schematron/issues/126) - thanks @costas80
+* The Maven plugin prints a progress report, if the execution takes longer than 5 seconds.
+  This can be enabled/disabled with the new parameter `showProgress`.
+* The `diagnostic-reference` elements in the Pure implementation now copy the rich attributes.
+  See [#126](https://github.com/phax/ph-schematron/issues/126) - thanks @costas80
 
 v6.2.7 - 2021-12-09
 * Fixed an error in the ISO Schematron, that caused a message to be emitted if a `iso:name[@path]` exists that does not had a `@select` attribute.
 * Avoid double evaluation of Schematron when using the XSLT based approach with disabled caching
 
 v6.2.6 - 2021-11-24
-* Extended `SchematronResourceSCH` API. See [#122](https://github.com/phax/ph-schematron/issues/122) - thanks @cshjsc
-* Made an improvement in the ISO Schematron XSLT on attribute handling. See [#123](https://github.com/phax/ph-schematron/issues/123) - thanks @Falcon2677
+* Extended `SchematronResourceSCH` API.
+  See [#122](https://github.com/phax/ph-schematron/issues/122) - thanks @cshjsc
+* Made an improvement in the ISO Schematron XSLT on attribute handling.
+  See [#123](https://github.com/phax/ph-schematron/issues/123) - thanks @Falcon2677
 
 v6.2.5 - 2021-11-22
 * Updated to ph-commons 10.1.5
 * Fixed quite some SonarCloud issues - nothing critical
-* Fixed the automatic resource ID of in-memory resources. See [#118](https://github.com/phax/ph-schematron/issues/118) - thanks @olavivaino and @qligier
+* Fixed the automatic resource ID of in-memory resources.
+  See [#118](https://github.com/phax/ph-schematron/issues/118) - thanks @olavivaino and @qligier
 * Added new factory method overloads for class `SchematronResourceSchXslt_XSLT2`
 
 v6.2.4 - 2021-11-02
 * Updated to ANT 1.10.12
-* Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons. See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks @Michiel-s
+* Added a new unchecked exception class `SchematronInterruptedException` that is thrown in case the current Thread gets interrupted during the compilation of XSLTs/Schematrons.
+  See [#119](https://github.com/phax/ph-schematron/issues/119) - thanks @Michiel-s
 
 v6.2.3 - 2021-10-14
 * Updated to SchXslt 1.8.4
@@ -617,7 +639,8 @@ v6.2.2 - 2021-09-27
 
 v6.2.1 - 2021-08-01
 * Updated to SchXslt 1.7.4
-* Updated the Maven plugin configuration on validation - `xmlIncludes`, `xmlExcludes`, `xmlErrorIncludes` and `xmlErrorExcludes` are now of type `String[]` compared to `String[]` before. No need to change `pom.xml` configurations afaik.
+* Updated the Maven plugin configuration on validation - `xmlIncludes`, `xmlExcludes`, `xmlErrorIncludes` and `xmlErrorExcludes` are now of type `String[]` compared to `String[]` before.
+  No need to change `pom.xml` configurations afaik.
 
 v6.2.0 - 2021-05-02
 * Updated to ph-commons 10.1
@@ -691,7 +714,8 @@ v5.4.1 - 2020-03-08
 
 v5.4.0 - 2019-11-29
 * Changed the package of the generated SVRL classes from `org.oclc.purl.dsdl.svrl` to `com.helger.schematron.svrl.jaxb` to avoid incompatibilities with other Schematron solutions (incompatible change)
-* Removed `ph-sch2xslt-maven-plugin` which was deprecated long time ago. Use `ph-schematron-maven-plugin` instead.
+* Removed `ph-sch2xslt-maven-plugin` which was deprecated long time ago.
+  Use `ph-schematron-maven-plugin` instead.
 
 v5.3.0 - 2019-11-22
 * Updated to ANT 1.10.7
@@ -729,7 +753,8 @@ v5.0.10 - 2019-05-07
 v5.0.9 - 2019-04-25
 * Updated to ant 1.9.14
 * Updated to Saxon-HE 9.9.1-1
-* The Maven plugin `ph-sch2xslt-maven-plugin` is now deprecated and will be removed in the next major version. The functionality was moved "as-is" to the `ph-schematron-maven-plugin`
+* The Maven plugin `ph-sch2xslt-maven-plugin` is now deprecated and will be removed in the next major version.
+  The functionality was moved "as-is" to the `ph-schematron-maven-plugin`
 * The Maven plugin `ph-schematron-maven-plugin` got a new goal `preprocess` to create preprocessed Schematrons ([issue #75](https://github.com/phax/ph-schematron/issues/75))
 
 v5.0.8 - 2018-11-26
@@ -780,7 +805,7 @@ v5.0.0 - 2018-01-02
 * Added ANT task property `failOnError` ([issue #57](https://github.com/phax/ph-schematron/issues/57))
 
 v4.3.4 - 2017-07-27
-* Added new class `SchematronDebug` that centrally manages the debug flags for logging etc. 
+* Added new class `SchematronDebug` that centrally manages the debug flags for logging etc.
 
 v4.3.3 - 2017-07-27
 * Reverted to Saxon-HE 9.7.0_18 because of incompatibilities in production
