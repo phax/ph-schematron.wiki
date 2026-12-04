@@ -1,6 +1,19 @@
 This page lists known traps and pit falls when migrating from one version to another.
 It is highly recommended to only perform a step of one major version, and not skip a major version.
 
+## v11.1 &rarr; v11.2
+
+v11.2 adds the general XSLT version `EXsltVersion` (see [[News and noteworthy]]). There is no breaking change; the old pure XSLT version API is deprecated for removal.
+
+### At a glance
+
+| Area | Change | Breaking? | What to do |
+|------|--------|-----------|------------|
+| **`EPureXsltVersion`** (`ph-schematron-pure-xslt`) | Deprecated for removal, replaced by `EXsltVersion` (`ph-schematron-api`, same constants) | No, deprecation warnings only | Use `EXsltVersion` in `xsltVersion (...)` of `SchematronResourcePureXslt.Builder` and `SchematronPureXsltConfig.Builder`, in `SchematronToXsltConverter.setXsltVersion` and `PureXsltStylesheetGenerator.generate` |
+| **`getXsltVersion ()` of `SchematronResourcePureXslt` and `SchematronPureXsltConfig`** | Deprecated; it returns `EXsltVersion` in the next major version | No | Use `getGeneralXsltVersion ()` |
+| **Own implementations of `ISchematronXsltProcessor`** | New default methods `getMaxSupportedXsltVersion ()` (XSLT 3.0) and `isXsltVersionSupported (EXsltVersion)`. All engines now refuse a stylesheet with a higher version than the processor supports, before compiling it | Only for a processor that does not support XSLT 3.0 | Override `getMaxSupportedXsltVersion ()` with the correct version |
+| **`PSXsltReader`** | A stylesheet with e.g. `version="2"` or `version="3"` (instead of `2.0` / `3.0`) is now read with the query binding `xslt2` | Behavioural | Nothing |
+
 ## v11.0 &rarr; v11.1
 
 v11.1 accepts the SVRL extensions of SchXslt and SchXslt2 (see [[News and noteworthy]]).
@@ -9,6 +22,7 @@ v11.1 accepts the SVRL extensions of SchXslt and SchXslt2 (see [[News and notewo
 
 | Area | Change | Breaking? | What to do |
 |------|--------|-----------|------------|
+| **Dependency on `ph-schematron-pure-xslt`** | It no longer depends on `ph-schematron-saxon` / Saxon HE; the generated XSLT runs on the selected XSLT processor | **Yes, Maven only** | Add `ph-schematron-saxon` (or `ph-schematron-phoxtrot`) as dependency, see [[XSLT processors]] |
 | **Own subclasses of `AbstractSVRLMessage`** | The constructor has the new parameters `sRuleID`, `sPatternID` and `sGroupID` (after `sRole`) | **Yes** | Pass `null` if the values are not known |
 | **Own code iterating `SchematronOutputType.getActivePatternOrActiveGroupAndFiredRule ()`** | The list can also contain `SuppressedRule`, `SkippedAssert` and `SkippedReport` (SchXslt and SchXslt2 only) | **Yes, if unknown types are rejected** | Ignore or handle the new types; `SVRLVisitor` and `SVRLHelper` already do |
 | **Own implementations of `ISVRLVisitor`, `ISVRLVoidVisitor`, `ISVRLContextVisitor`** | New default methods `onSuppressedRule`, `onSkippedAssert`, `onSkippedReport` | No | Override them to receive the new elements |

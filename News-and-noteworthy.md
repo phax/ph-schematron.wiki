@@ -1,15 +1,21 @@
 # Releases
 
-v11.1.1 - work in progress
+v11.2.0 - work in progress
 * Added the general XSLT version `EXsltVersion` (`ph-schematron-api`), the version of an XSLT stylesheet independent of the engine and the XSLT processor.
-  `EPureXsltVersion` maps to it via `getXsltVersion ()` and `getFromXsltVersion (EXsltVersion)`; it will be replaced by `EXsltVersion` in the next major version
+  `EPureXsltVersion` maps to it via `getXsltVersion ()` and `getFromXsltVersion (EXsltVersion)`; it will be replaced by `EXsltVersion` in the next major version.
+  `EXsltVersion.getFromDeclaredVersionOrNull (String)` reads a version as declared in a stylesheet as decimal number, so that e.g. `2`, `2.0` and `2.00` are the same
 * Deprecated `EPureXsltVersion` for removal: the pure XSLT API takes `EXsltVersion` instead (`EXsltVersion.DEFAULT` is XSLT 3.0).
   `SchematronResourcePureXslt.Builder`, `SchematronPureXsltConfig.Builder`, `SchematronToXsltConverter.setXsltVersion` and `PureXsltStylesheetGenerator.generate` have new overloads with `EXsltVersion`, `SchematronResourcePureXslt` and `SchematronPureXsltConfig` the new method `getGeneralXsltVersion ()`.
   The variants with `EPureXsltVersion` are deprecated; `getXsltVersion ()` will return `EXsltVersion` in the next major version
 * `SchematronResourceXSLT.Builder` and `SchematronXSLTConfig.Builder` have the new option `xsltVersion (EXsltVersion)` with the XSLT version a prebuilt stylesheet is expected to have (default: no check).
   If set, the stylesheet must declare this or a lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards compatible behaviour) and the XSLT processor must support this version; otherwise the stylesheet is not compiled and the error is reported to the error listener.
-  The version is part of the cache key. The declared version can be read with the new class `XsltStylesheetVersionHelper`
+  The version is part of the cache key. The declared version can be read with the new class `XsltStylesheetVersionHelper` (`ph-schematron-api`), also of an XSLT 3.0 package (`xsl:package`)
 * `ISchematronXsltProcessor` has the new default methods `getMaxSupportedXsltVersion ()` (XSLT 3.0 for Saxon and phoxtrot) and `isXsltVersionSupported (EXsltVersion)`
+* All XSLT creating engines (`iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2`) check that the XSLT processor supports the XSLT version of the created stylesheet before compiling it, and `pure-xslt` checks the version of the stylesheet to generate.
+  A failed check is reported to the error listener (resp. the error handler of `pure-xslt`) and leaves the Schematron invalid, instead of failing later with an unclear compile error
+* The Maven plugin (goals `validate` and `convert`), the Ant tasks (`schematron` and `schematron-convert`) and the command line client (`--xslt-version`) have the new option `xsltVersion`: for the engine `pure-xslt` the XSLT version of the generated XSLT, for the engine `xslt` (validation only) the XSLT version the prebuilt XSLT is written for.
+  `SchematronEngineSettings` has the new property `xsltVersion` and `SchematronEngineFactory` the new method `getXsltVersion (String)`
+* Fixed: the reverse reading of a created XSLT (`PSXsltReader`) recognised the query binding `xslt2` only for the exact versions `2.0` and `3.0`, not e.g. for `version="2"`
 
 v11.1.0 - 2026-12-03
 * The XSLT based engines (`SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourceSchXslt_XSLT1`, `SchematronResourceSchXslt_XSLT2`, `SchematronResourceSchXslt2`) and `SchematronResourcePureXslt` have the new builder option `clock (Clock)`: the clock gives the value of `current-dateTime()`, `current-date()` and `current-time()` of each validation, and the offset of its time zone is the implicit time zone, which applies to all dates and times without a time zone ([phive#44](https://github.com/phax/phive/issues/44)).

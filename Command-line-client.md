@@ -73,11 +73,12 @@ Only failed asserts and successful reports with level error or fatal error decid
 |--------|---------|
 | `-s`, `--schematron FILE` | The Schematron file (an XSLT file for the engine `xslt`). Required |
 | `-e`, `--engine ID` | `pure-xpath`, `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` or `xslt`, with the aliases of the engines. Default `iso-schematron` |
-| `-x`, `--xslt-processor ID` | `saxon` or `phoxtrot`, for the engines `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` and `xslt`. Default `saxon` |
+| `-x`, `--xslt-processor ID` | `saxon` or `phoxtrot`, for the engines `pure-xslt`, `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` and `xslt`. Default `saxon` |
 | `--phase NAME` | The phase to use. Default: the `defaultPhase` of the Schematron |
 | `--language CODE` | The language code of the engines `iso-schematron`, `schxslt`, `schxslt-xslt1` and `schxslt2` (cs, de, en, fr, nl) |
 | `-P`, `--param NAME=VALUE` | A custom XSLT parameter, e.g. `-P allow-foreign=true`. Repeatable |
 | `--force-cache-result` | Force the caching of the SCH to XSLT conversion |
+| `--xslt-version VERSION` | The XSLT version `1.0`, `2.0` or `3.0` (since v11.2.0). Engine `pure-xslt`: the version of the generated XSLT (default `3.0`). Engine `xslt`: the version the XSLT is written for - the XSLT processor must support it and the XSLT must declare this or a lower version (default: no check). Ignored by the other engines |
 | `--lenient` | Accept deprecated Schematron namespace URIs (engine `pure-xpath` only) |
 | `--catalog FILE` | An OASIS XML catalog file for entities and URIs. External DTDs and entities of the XML files are loaded only via the catalogs; a reference that is not in a catalog makes the file fail. Repeatable |
 | `--include GLOB`, `--exclude GLOB` | The files of directory arguments to validate or skip, e.g. `**/*.xml`. Repeatable |
@@ -100,7 +101,7 @@ The arguments are Schematron files or directories; in directories all files matc
 The XSLT files are written to the directory given with `-o` / `--out`, with the relative path of the Schematron file.
 `-o -` writes the XSLT of a single Schematron file to the standard output.
 
-The engine options `-e`, `-x`, `--phase`, `--language`, `-P` and `--force-cache-result` are the same as for `validate`; the engine must be `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` or `pure-xslt`.
+The engine options `-e`, `-x`, `--phase`, `--language`, `-P`, `--force-cache-result` and `--xslt-version` (only for `pure-xslt`) are the same as for `validate`; the engine must be `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` or `pure-xslt`.
 
 | Option | Meaning |
 |--------|---------|

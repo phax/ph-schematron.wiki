@@ -9,7 +9,7 @@ The XSLT based engines of ph-schematron run on a selectable XSLT processor:
 | `schxslt-xslt1` | `SchematronResourceSchXslt_XSLT1` | yes | yes |
 | `schxslt2` | `SchematronResourceSchXslt2` | yes | yes |
 | `xslt` | `SchematronResourceXSLT` | yes | yes |
-| `pure-xslt` | `SchematronResourcePureXslt` | yes | no |
+| `pure-xslt` | `SchematronResourcePureXslt` | yes | yes (since v11.1.0) |
 | `pure-xpath` | `SchematronResourcePureXPath` | Saxon XPath | no |
 
 `ESchematronEngine.isXsltProcessorSelectable ()` tells whether an engine can run on both.
@@ -22,9 +22,12 @@ The XSLT based engines of ph-schematron run on a selectable XSLT processor:
 | phoxtrot | `phoxtrot` | `ph-schematron-phoxtrot` | A Java XPath 3.1 / XSLT 3.0 processor without Saxon |
 
 Both processors support XSLT 1.0, 2.0 and 3.0 (`ISchematronXsltProcessor.getMaxSupportedXsltVersion ()` is XSLT 3.0); XSLT 1.0 stylesheets run with the backwards compatible behaviour.
-For a prebuilt XSLT, the expected version can be set with `SchematronResourceXSLT.Builder.xsltVersion (EXsltVersion)` (since v11.1.1): the stylesheet must then declare this or a lower version, and the processor must support it.
+On phoxtrot the backwards compatible behaviour is on by default; a transformer factory customizer can switch it off with the attribute `PhoxtrotTransformerFactory.ATTR_BACKWARDS_COMPATIBLE`, then XSLT 1.0 instructions fail with XTDE0160.
 
-The engine modules (`ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`, `ph-schematron-xslt`) depend on no processor.
+For a prebuilt XSLT, the version the stylesheet is written for can be set with `SchematronResourceXSLT.Builder.xsltVersion (EXsltVersion)` (since v11.2.0; in the tools `xsltVersion` / `--xslt-version`): the processor must then support at least this version (it may support a newer one), and the stylesheet must declare this or a lower version.
+Since v11.2.0 all engines also check before compiling that the processor supports the version of the stylesheet they created or generated.
+
+The engine modules (`ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`, `ph-schematron-xslt` and since v11.1.0 `ph-schematron-pure-xslt`) depend on no processor.
 Add exactly one of the processor modules as dependency, replacing `x.y.z` with the latest version number:
 
 ```xml

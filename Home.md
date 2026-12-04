@@ -19,9 +19,9 @@ The following table shows the different Schematron implementations supported by 
 | SchXslt2       | SCH  | ph-schematron-schxslt2 | `SchematronResourceSchXslt2`      | Saxon or phoxtrot | The SCH is converted to XSLT with SchXslt 2 on first use; the result is cached |
 | Prebuilt XSLT  | XSLT | ph-schematron-xslt     | `SchematronResourceXSLT`          | Saxon or phoxtrot | Applies an XSLT that was created before (e.g. at build time) - no conversion at runtime |
 | Pure XPath     | SCH  | ph-schematron-pure     | `SchematronResourcePureXPath`     | - (uses Saxon XPath) | Java implementation, limited to XPath expressions. Can *not* handle XSLT content. `SchematronResourcePure` is its deprecated pre-v10 name |
-| Pure XSLT      | SCH  | ph-schematron-pure-xslt | `SchematronResourcePureXslt`     | Saxon (included) | Creates the XSLT in Java (without the ISO Schematron XSLTs) and runs it on Saxon; supports XSLT content such as `xsl:function` |
+| Pure XSLT      | SCH  | ph-schematron-pure-xslt | `SchematronResourcePureXslt`     | Saxon or phoxtrot | Creates the XSLT in Java (without the ISO Schematron XSLTs) and runs it on the selected XSLT processor (since v11.1.0; before on Saxon only); supports XSLT content such as `xsl:function` |
 
-The modules `ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2` and `ph-schematron-xslt` need an XSLT processor module as an additional dependency since v11.0.0, see [[XSLT processors]].
+The modules `ph-schematron-isosch`, `ph-schematron-schxslt`, `ph-schematron-schxslt2` and `ph-schematron-xslt` (since v11.0.0) and `ph-schematron-pure-xslt` (since v11.1.0) need an XSLT processor module as an additional dependency, see [[XSLT processors]].
 See [[Usage]] for how to validate XML documents with them.
 
 Using the [[Maven plugin]] is a good way to convert the SCH files to XSLT files at build time.
@@ -45,7 +45,7 @@ This module contains the Saxon specific parts shared by the implementation modul
 It was extracted from `ph-schematron-api` in v10.2, so that a consumer that only reads validation results does not need [Saxon HE](http://saxon.sourceforge.net/).
 
 Since v11.0.0 it is one of the two XSLT processors (see [[XSLT processors]]): the XSLT based modules (`ph-schematron-isosch`, `ph-schematron-xslt`, `ph-schematron-schxslt`, `ph-schematron-schxslt2`) no longer depend on it, so it must be declared explicitly to use them with Saxon.
-The pure modules (`ph-schematron-pure`, `ph-schematron-pure-xslt`) still depend on it.
+`ph-schematron-pure` still depends on it; `ph-schematron-pure-xslt` did so up to v11.0.x.
 
 ```xml
 <dependency>
@@ -147,7 +147,8 @@ Note: up to and including v5.x the Maven groupId was `com.helger`.
 
 ### ph-schematron-pure-xslt
 
-This module creates an XSLT from the Schematron in Java, without the ISO Schematron XSLTs, and runs it on Saxon (`SchematronResourcePureXslt`).
+This module creates an XSLT from the Schematron in Java, without the ISO Schematron XSLTs, and runs it on the selected XSLT processor (`SchematronResourcePureXslt`).
+Since v11.1.0 it depends on no XSLT processor: add `ph-schematron-saxon` or `ph-schematron-phoxtrot` as well, see [[XSLT processors]].
 Unlike `ph-schematron-pure` it supports Schematrons with XSLT content such as `xsl:function`.
 
 The dependency for `ph-schematron-pure-xslt` looks like this, replacing `x.y.z` with the latest version number:
