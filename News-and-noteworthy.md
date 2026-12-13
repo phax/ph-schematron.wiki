@@ -1,6 +1,6 @@
 # Releases
 
-v11.2.1 - work in progress
+v11.2.1 - 2026-12-13
 * Requires at least ph-commons 12.9.2
 * Fixed: the XSLT created by the engines `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` and `pure-xslt` was compiled without a system ID, so a relative URI in `document()` (e.g. a code list next to the Schematron) failed on phoxtrot with `XTDE1162` and resolved on Saxon only through a fallback of the URI resolver.
   The created XSLT now has the URL of the Schematron as base URI, so relative URIs resolve relative to the Schematron on both XSLT processors.
