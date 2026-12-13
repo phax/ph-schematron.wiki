@@ -1,9 +1,11 @@
 # Releases
 
 v11.2.1 - work in progress
+* Requires at least ph-commons 12.9.2
 * Fixed: the XSLT created by the engines `iso-schematron`, `schxslt`, `schxslt-xslt1`, `schxslt2` and `pure-xslt` was compiled without a system ID, so a relative URI in `document()` (e.g. a code list next to the Schematron) failed on phoxtrot with `XTDE1162` and resolved on Saxon only through a fallback of the URI resolver.
   The created XSLT now has the URL of the Schematron as base URI, so relative URIs resolve relative to the Schematron on both XSLT processors.
   The system ID is available via the new method `SchematronXSLTBaseURL.findSystemID (IReadableResource)` ([#208](https://github.com/phax/ph-schematron/issues/208))
+* `CSchematronVersion` now reads the version via `BuildVersionInfo` from ph-commons
 
 v11.2.0 - 2026-12-04
 * Added the general XSLT version `EXsltVersion` (`ph-schematron-api`), the version of an XSLT stylesheet independent of the engine and the XSLT processor.
