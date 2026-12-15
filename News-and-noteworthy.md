@@ -1,5 +1,9 @@
 # Releases
 
+v11.2.3 - work in progress
+* The `iso-schematron` engine now reports an unsupported query binding (e.g. `xslt3`) with a clear error message before the last XSLT step, instead of terminating it with `xsl:message`.
+  The ISO Schematron XSLTs are from 2010 and predate XSLT 3.0 - for `xslt3` please use the `schxslt2` engine ([#210](https://github.com/phax/ph-schematron/issues/210))
+
 v11.2.2 - 2026-12-15
 * Fixed: `pure-xslt` turned a pattern level `<sch:let>` into a local variable of every rule template of the pattern.
   It was evaluated from the node of the fired rule instead of the instance document root (ISO/IEC 19757-3, 5.4.7), and it was not visible in the rule contexts, so e.g. Peppol BIS Billing (`context="cbc:CreditNoteTypeCode[$supplierCountryIsNL]"`) could not be compiled.
