@@ -1,6 +1,8 @@
 # Releases
 
 v11.2.3 - work in progress
+* Requires at least ph-commons 12.9.5
+* Added `SaxonWrappedCollectingTransformErrorListener` in `ph-schematron-saxon`, which uses the Saxon error code (e.g. `SXWN9001`) as the error ID of the collected `TransformError`, so that Saxon warnings can be identified without evaluating the error text
 * The `iso-schematron` engine now reports an unsupported query binding (e.g. `xslt3`) with a clear error message before the last XSLT step, instead of terminating it with `xsl:message`.
   The ISO Schematron XSLTs are from 2010 and predate XSLT 3.0 - for `xslt3` please use the `schxslt2` engine ([#210](https://github.com/phax/ph-schematron/issues/210))
 
